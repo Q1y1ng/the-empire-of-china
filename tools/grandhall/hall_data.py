@@ -101,6 +101,47 @@ SEAT_DETAIL = {
     "seat_r_off": 0.12,
 }
 
+# ---------------------------------------------------------------- 主席台陈设
+# 【作者·2026-11-29】「主席台的椅子也可以用上次建模的标准椅子啊，或者单独建模一个大气、
+#   带高级桌子一套模型再复制粘贴。主席台的座椅类似人民大会堂的主席台，带点坡度」
+#   作者随后给了实物参考图：**连续长桌 + 多排阶梯 + 椅子密排**，不是一张张独立小桌。
+#   → 一人位 = 「标准座椅的放大版（同一套 `_seat_boxes` 样板，只换参数）+ 桌段」，
+#     桌段首尾相接（每人 0.70 m，无侧板）→ 整排读作一条连续长桌；
+#     **五排逐排抬高 0.13 m**，每排自带实心台阶，从观众席看是五道长桌线层层升高。
+#   进深照旧是推出来的，不手填（「是墙来找座椅」的同一套规矩）：
+#     一人位占地 = 桌深 + 桌后净距 + 座深 + 靠背缝 + 靠背厚 + 椅后净距
+#                = 0.60 + 0.06 + 0.52 + 0.02 + 0.12 + 0.30 = 1.62 m
+#   改其中任何一个数，`row_pitch` 与 `x_front` 都会跟着变——否则排间会悬空/重叠、后排会顶进屏风。
+PLATFORM = {
+    "rows": 5, "per_row": 28, "pitch": 0.70,   # 每排 28 人位 × 0.70 = 19.6 m 长桌
+    "rake": 0.13,                              # 每排抬升（作者要的「带点坡度」）
+    "rear_clear": 0.30,                        # 椅背后净距
+    "screen_gap": 1.20,                        # 后排椅背到屏风的净距（后排由它反推位置）
+    # 座椅＝标准样板的放大版（扶手/靠背加大，其余同 `SEAT_DETAIL`）
+    "chair": {
+        "pad_w": 0.56, "pad_d": 0.52, "back_t": 0.12, "back_h": 0.62,
+        "back_w_inset": 0.04, "back_gap": 0.02,
+        "arm_w": 0.06, "arm_h": 0.64, "arm_face_t": 0.05, "arm_len": 0.44, "arm_off": 0.26,
+    },
+    "desk": {"d": 0.60, "t": 0.05, "h": 0.76, "panel_t": 0.045,
+             "gap": 0.06, "trim_h": 0.03},
+}
+PLATFORM["row_pitch"] = (PLATFORM["desk"]["d"] + PLATFORM["desk"]["gap"]
+                         + PLATFORM["chair"]["pad_d"] + PLATFORM["chair"]["back_gap"]
+                         + PLATFORM["chair"]["back_t"] + PLATFORM["rear_clear"])
+# 一人位在 x 向的占地（相对椅心）：桌前缘 +half_front … 椅背后 −half_back，深 = row_pitch
+PLATFORM["half_front"] = (PLATFORM["chair"]["pad_d"] / 2.0 + PLATFORM["desk"]["gap"]
+                          + PLATFORM["desk"]["d"])
+PLATFORM["half_back"] = (PLATFORM["chair"]["pad_d"] / 2.0 + PLATFORM["chair"]["back_gap"]
+                         + PLATFORM["chair"]["back_t"] + PLATFORM["rear_clear"])
+PLATFORM["width"] = PLATFORM["per_row"] * PLATFORM["pitch"]
+PLATFORM["screen_x"] = ZONES["stage"]["x0"] + 1.10          # 屏风所在 x（build 里同值）
+# 第一排桌前缘：由「后排椅背贴屏风留 screen_gap」倒推，不手填
+PLATFORM["x_front"] = (PLATFORM["screen_x"] + PLATFORM["screen_gap"]
+                       + PLATFORM["half_front"]
+                       + (PLATFORM["rows"] - 1) * PLATFORM["row_pitch"]
+                       + PLATFORM["half_back"])
+
 # 三层座席。池座为纯扇面（wrap=0）；两层挑台为**U 形**——前缘在轴线上最深、
 # 沿两侧向台口方向包转（wrap = 侧翼前伸的半径量，theta_ref = 该前伸量对应的张角）。
 TIERS = [

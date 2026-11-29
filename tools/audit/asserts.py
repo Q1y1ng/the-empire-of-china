@@ -336,6 +336,45 @@ def seat_module():
         [f"{'✓' if ok else '✗'} {n}（{d}）" for n, ok, d in checks]
 
 
+def dais_rake():
+    """⑦ dais.rake：主席台五排是否真的逐排抬高、排间是否刚好接上、有没有怼进屏风。
+
+    作者 2026-11-29：「主席台的座椅类似人民大会堂的主席台，带点坡度」，并给了
+    「连续长桌＋多排阶梯」的实物参考图。这条把「坡度」和「排间关系」一起定死：
+      · 每排抬升 0.10–0.20 m（有坡，但不是楼梯）
+      · 一人位占地 == row_pitch（不等就会排间悬空，或前后排重叠）
+      · `x_front` 必须等于「屏风 + 净距 + 模块进深」倒推出来的值（防止有人手填回去）
+      · 后排椅背到屏风 ≥ 1.0 m、前排桌前缘在台口之后 2 m 以上、横排总宽不超过台宽
+    `PLATFORM` 里 `row_pitch`／`x_front` 都是派生量，这条就是防它们被改回手填值。
+    """
+    P = D.PLATFORM
+    rows, per_row = P["rows"], P["per_row"]
+    foot = P["half_front"] + P["half_back"]
+    x_front_derived = (P["screen_x"] + P["screen_gap"] + P["half_front"]
+                       + (rows - 1) * P["row_pitch"] + P["half_back"])
+    checks = [
+        ("每排抬升 0.10–0.20 m（「带点坡度」）",
+         0.10 <= P["rake"] <= 0.20, f"{P['rake']:.2f} m／排"),
+        ("一人位占地 = 排间距（不悬空、不重叠）",
+         abs(foot - P["row_pitch"]) < 1e-9, f"{foot:.3f} = {P['row_pitch']:.3f}"),
+        ("x_front 由屏风倒推（不是手填）",
+         abs(P["x_front"] - x_front_derived) < 1e-9,
+         f"{P['x_front']:.2f} = {x_front_derived:.2f}"),
+        ("后排椅背到屏风 ≥ 1.0 m", P["screen_gap"] >= 1.0, f"{P['screen_gap']:.2f} m"),
+        ("主席台席位 ≥ 40（不是几把椅子糊弄）", rows * per_row >= 40,
+         f"{rows} 排 × {per_row} = {rows * per_row} 席"),
+        ("横排总宽不超过主席台宽度", P["width"] + 1.0 <= 2 * D.STAGE["half_w"],
+         f"{P['width']:.1f} ≤ {2 * D.STAGE['half_w']:.1f}"),
+        ("前排桌前缘在台口之后 ≥ 2 m",
+         P["x_front"] < D.PROSCENIUM["x"] - 2.0,
+         f"{P['x_front']:.1f} < {D.PROSCENIUM['x'] - 2.0:.1f}"),
+    ]
+    bad = [n for n, ok, _ in checks if not ok]
+    return not bad, (f"{rows} 排 × {per_row} 席 = {rows * per_row}，每排抬 {P['rake']:.2f} m"
+                     if not bad else f"{len(bad)} 条不成立"), \
+        [f"{'✓' if ok else '✗'} {n}（{d}）" for n, ok, d in checks]
+
+
 def origin_stack(items):
     """附赠①：物体堆在原点（palace 的 90 根屋脊就是这么来的）。"""
     bad = []
@@ -389,6 +428,7 @@ def main():
         ("seat.forward", "靠背在座心之后 · 观众席指扇心／主席团指观众厅",
          *seat_forward(doc.get("seat_facing"))),
         ("seat.module", "座椅族模数不变式", *seat_module()),
+        ("dais.rake", "主席台坡度／排间接缝／到屏风净距", *dais_rake()),
         ("origin_stack", "物体中心离原点 <5 m", *origin_stack(items)),
         ("out_of_shell", "越出中厅体块", *out_of_shell(items)),
     ]

@@ -64,12 +64,12 @@ def _aim_lie(doc, key):
 
 
 CASES = [
-    ("seat.forward", "主席团椅背翻到 +x 侧（朝向 −x）", lambda d: _flip(d, "主席团座椅")),
+    ("seat.forward", "主席团椅背翻到 +x 侧（朝向 −x）", lambda d: _flip(d, "主席台座椅")),
     ("seat.forward", "整套池座模板翻半圈", lambda d: _flip(d, "座席0")),
     ("seat.forward", "单座绕轴转 90°", lambda d: _turn90(d, "座席1")),
     ("seat.forward", "朝向退化成零向量", lambda d: _zero(d, "座席0")),
     ("seat.forward", "构建端报告区间被改小", lambda d: _shrink_report(d, "座席2")),
-    ("seat.forward", "role 与基准方向不匹配", lambda d: _aim_lie(d, "主席团座椅")),
+    ("seat.forward", "role 与基准方向不匹配", lambda d: _aim_lie(d, "主席台座椅")),
 ]
 
 

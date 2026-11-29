@@ -37,7 +37,7 @@ py -3 tools/audit/check.py --diff "$TEMP/gm/prev.json"
 分开调用也可以：
 
 ```bash
-py -3 tools/audit/asserts.py                    # 10 条窄断言，只读 hall_data + manifest
+py -3 tools/audit/asserts.py                    # 11 条窄断言，只读 hall_data + manifest
 py -3 tools/audit/selftest.py                   # 断言自检：篡改 manifest，确认断言真会红
 py -3 tools/audit/run_shots.py                  # 16 站位接触表
 py -3 tools/audit/run_shots.py --only 座椅落地,二层净空
@@ -50,7 +50,7 @@ py -3 tools/audit/manifest.py --old prev.json --new m.json   # 差分 + 受影�
 | 手段 | 耗时 |
 | --- | --- |
 | 16 站位 Workbench 1280×720 + manifest + 拼图 | **11–13 s**（单张 0.22–1.52 s） |
-| 断言 10 条（纯 py） | **0.2 s** |
+| 断言 11 条（纯 py） | **0.2 s** |
 | 断言自检 7 例（`selftest.py`，6 次子进程） | **4 s** |
 | 断言 + 只出受影响 7 站位（`--diff`） | **6.6 s** |
 | 对照：13 张 Cycles 1920×1080 / 96 spp | 3 min 20 s |
@@ -66,7 +66,7 @@ py -3 tools/audit/manifest.py --old prev.json --new m.json   # 差分 + 受影�
 | `run_shots.py` | 一条命令：复制 `.blend` → 调 Blender → 拼图。**Blender 脚本报错也返回 0**，这里靠 `RESULT` 行判定成功，并先清旧 PNG 防“拿旧图当新图” |
 | `manifest.py` | 两份 manifest 差分；受影响机位 = 分组可见 ∩ **视锥命中**（座椅是整厅合并网格，只按分组会 16/16 全中，加视锥后 7/16） |
 | `manifest_io.py` | manifest 读写与 schema 归一：`build_hall.py` 与 `shots.py` 两个生产者必须是同一种格式，否则 diff 对不上 |
-| `asserts.py` | 10 条窄断言，只 import `hall_data` + 读 manifest；口径写死在代码里，见下节 |
+| `asserts.py` | 11 条窄断言，只 import `hall_data` + 读 manifest；口径写死在代码里，见下节 |
 | `selftest.py` | **断言自检**：把缺陷注入 manifest 副本，要求目标断言 FAIL、原样 PASS。跑不通说明判据写虚了 |
 | `check.py` | 编排：断言 → （可选）只出受影响机位。**日常只用这一条** |
 
@@ -82,6 +82,7 @@ py -3 tools/audit/manifest.py --old prev.json --new m.json   # 差分 + 受影�
 | `seat.density` | 席数 ÷ `hall_plan()` 鞋带面积 | 1.6–2.6（实物 2.13） |
 | `seat.forward` | 「座心 − 靠背心」→ 朝向；观众席对扇心、主席团对观众厅 | 对齐 ≥ 0.99 |
 | `seat.module` | 座椅族 5 条模数不变式（尺寸只在 `SEAT_DETAIL` 一处） | 全部成立 |
+| `dais.rake` | 主席台每排抬升／一人位占地 vs 排间距／`x_front` 是否等于由屏风倒推的值／后排到屏风 | 0.10–0.20 m、相等、≥1.0 m |
 | `origin_stack` | 物体中心离原点 <5 m | 应为 0 |
 | `out_of_shell` | 越出中厅体块（±1 m 容差） | 应为 0 |
 
@@ -97,6 +98,9 @@ py -3 tools/audit/manifest.py --old prev.json --new m.json   # 差分 + 受影�
   能抓住的真缺陷（作者 2026-11-28 抓到的“九把主席团椅背对观众”就是这一类）：
   模板翻半圈、靠背与座垫两串盒子写反、零向量、两端口径不同源。
   `selftest.py` 把这 6 种注入跑一遍，全部必须 FAIL，原样必须 PASS。
+  局限说清楚：**只能注入 manifest 里的数据**。像 `dais.rake`、`seat.module` 这种
+  从 `hall_data` 直接推的断言，篡改 manifest 影响不到它——要弄红它们得改 `hall_data`，
+  那属于改设计而不是改数据，所以不做注入，靠 `--fail-on-warn` + 人工复核兜底。
 
 ## 四、接线约定（与作品会话商定 2026-11-28）
 

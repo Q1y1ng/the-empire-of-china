@@ -529,29 +529,8 @@ def build_stage():
             GLD.box(bx + 1.06, AX + dy, 2.20, 0.20, 0.26, 19.2)
         GLD.box(bx + 1.06, AX, 16.05, 0.22, 32.0, 0.28)
         GLD.box(bx + 1.06, AX, 21.30, 0.34, 38.0, 0.45)
-        # 主席团桌案：长桌 + 前挡板 + 桌面板
-        FUR.box(bx + 5.4, AX, 2.10, 1.05, 22.0, 0.16)
-        FUR.box(bx + 5.4, AX, 1.50, 0.90, 22.0, 0.60)
-        GLD.box(bx + 5.0, AX, 2.04, 0.06, 22.2, 0.24)
-        # 主席团座椅：9 把（靠背在 -x 一侧＝靠后墙那一侧，人是面朝观众席 +x 坐的；
-        # 原来靠背放在 pad 的 +x 边，等于九把椅子全部背对观众——作者 2026-11-28 指出）
-        # 朝向不再靠注释保证：从实到顶点质心反推，写进 manifest，由 seat.forward 校验。
-        CH = {"group": "主席团座椅", "role": "chairman", "aim": "audience", "n": 0,
-              "lo": 9.9, "hi": -9.9, "sum": 0.0, "samples": []}
-        aud = _audience_dir()
-        for k in range(9):
-            yy = AX - 9.6 + k * 2.4
-            pc = FUR.box(bx + 6.8, yy, 2.26, 0.62, 0.56, 0.12)
-            bc = FUR.box(bx + 6.49, yy, 2.30, 0.12, 0.56, 0.72)
-            fwd = _facing(pc, bc)
-            cs = fwd[0] * aud[0] + fwd[1] * aud[1]
-            CH["n"] += 1
-            CH["sum"] += cs
-            CH["lo"] = min(CH["lo"], cs)
-            CH["hi"] = max(CH["hi"], cs)
-            CH["samples"].append([round(pc[0], 2), round(pc[1], 2),
-                                  round(fwd[0], 5), round(fwd[1], 5), round(cs, 5)])
-        FACING.append(_face_entry(CH))
+        # 主席团桌案与座椅改由 build_dais() 出（一人位模块 × rows×per_row，
+        # 见 hall_data.PLATFORM 与作者 2026-11-29 的实物参考图：连续长桌 + 多排阶梯）。
         # 台唇与踏步
         FUR.box(D.PROSCENIUM["x"] + 0.35, AX, 1.34, 0.70, D.PROSCENIUM["w"], 0.20)
         for i in range(3):
@@ -568,6 +547,68 @@ def build_stage():
                 x = S["x0"] + 1.4 + (0.35 if abs(dy) > 17 else 0.0)
                 F.box(x, AX + dy, 6.2 + (0.6 if abs(dy) > 20 else 0.0), 0.16, 3.0, 6.2)
             emit(F)
+
+
+# ------------------------------------------------------------------ 2b 主席台陈设
+def build_dais():
+    """主席台：一人位模块（标准座椅的放大版 + 桌段）逐位复制，五排逐排抬高。
+
+    作者 2026-11-29 给的实物参考图是「连续长桌 + 多排阶梯 + 椅子密排」：
+    桌段宽 = 座距 0.70 且不留侧板 —— 复制出来首尾相接，整排读作一条 19.6 m 长桌；
+    每排抬 0.13 m（`PLATFORM.rake`），排间是**实心台阶**，所以从观众席看是
+    五道桌面线层层后退升高，而不是五块悬空的板。
+    位置不手填：后排名次由「椅背到屏风留 `screen_gap`」倒推（见 hall_data.PLATFORM）。
+    """
+    P = D.PLATFORM
+    C, K = P["chair"], P["desk"]
+    Q = dict(D.SEAT_DETAIL, **C)            # 与观众席同一套样板，只换尺寸
+    seat_t, back_t = _seat_boxes(Q)
+    z0 = D.STAGE["z"]
+
+    SEAT = Mesh("主席台座椅", MAT["seat"], "stage")
+    BK = Mesh("主席台椅背", MAT["seat_dark"], "stage")
+    DK = Mesh("主席台桌", MAT["stage"], "stage")
+    GL = Mesh("主席台金线", MAT["gold"], "stage")
+    STEP = Mesh("主席台台阶", MAT["stage"], "stage")
+
+    # 桌段局部坐标（+Y = 后退方向，−Y = 朝观众）：桌后沿在座前缘之后留 gap，桌前缘再减桌深
+    y_rear = -(Q["pad_d"] / 2.0 + K["gap"])
+    y_front = y_rear - K["d"]
+    desk = [
+        (0.0, (y_rear + y_front) / 2.0, K["h"] - K["t"] / 2.0,
+         P["pitch"], K["d"], K["t"], 0.0),
+        (0.0, y_front + K["panel_t"] / 2.0, (K["h"] - K["t"]) / 2.0,
+         P["pitch"], K["panel_t"], K["h"] - K["t"], 0.0),
+    ]
+    trim = [(0.0, y_front + K["panel_t"] / 2.0 - 0.004,
+             K["h"] - K["t"] - K["trim_h"] / 2.0,
+             P["pitch"], K["panel_t"] + 0.012, K["trim_h"], 0.0)]
+
+    acc = {"group": "主席台座椅", "role": "chairman", "aim": "audience",
+           "n": 0, "lo": 9.9, "hi": -9.9, "sum": 0.0, "samples": []}
+    half_w = P["width"] / 2.0 + 0.15
+
+    for i in range(P["rows"]):
+        z = z0 + P["rake"] * i
+        a = P["x_front"] - P["half_front"] - i * P["row_pitch"]
+        for k in range(P["per_row"]):
+            ay = AX + (k - (P["per_row"] - 1) / 2.0) * P["pitch"]
+            pc = _stamp(SEAT, seat_t, a, ay, z, math.pi)
+            bc = _stamp(BK, back_t, a, ay, z, math.pi)
+            _note(acc, a, ay, pc, bc, keep=True)
+            _stamp(DK, desk, a, ay, z, math.pi)
+            _stamp(GL, trim, a, ay, z, math.pi)
+        if i:
+            # 本排台阶：自台面砌到本排地坪；前缘正好接上一排占地，不悬空也不重叠
+            x0, x1 = a - P["half_back"], a + P["half_front"]
+            STEP.box((x0 + x1) / 2.0, AX, z0, x1 - x0, 2 * half_w, P["rake"] * i)
+
+    emit(SEAT)
+    emit(BK)
+    emit(DK)
+    emit(GL)
+    emit(STEP)
+    FACING.append(_face_entry(acc))
 
 
 # ------------------------------------------------------------------ 3 挑台
@@ -787,20 +828,27 @@ def _audience_dir():
     return (1.0 if dx > 0 else -1.0, 0.0)
 
 
-def _record(acc, sid, total, stride, x, y, pad_c, back_c):
-    """记一座椅的朝向：全量算 dot（阈值用），按步长抽样存原始 (pos, fwd)（体检重算用）。
+def _facing_cos(x, y, fwd, aim):
+    """朝向 · 该组规定方向（`aim` 由构建端写在 manifest 里，体检端按角色复核）。"""
+    if aim == "focus":
+        return _cos_to_focus(x, y, fwd)
+    ax, ay = _audience_dir()
+    return fwd[0] * ax + fwd[1] * ay
+
+
+def _note(acc, x, y, pad_c, back_c, keep=False):
+    """记一座椅的朝向：全量累计对齐度，按需留样本（体检端要能独立重算）。
 
     存样本而不是只存结论，是为了让体检端能从 manifest 里**独立重算**，
-    而不是相信构建端报上来的一个 cos。样本含首末两座。
+    而不是相信构建端报上来的一个 cos。
     """
     fwd = _facing(pad_c, back_c)
-    cs = _cos_to_focus(x, y, fwd)
+    cs = _facing_cos(x, y, fwd, acc["aim"])
     acc["n"] += 1
     acc["sum"] += cs
     acc["lo"] = min(acc["lo"], cs)
     acc["hi"] = max(acc["hi"], cs)
-    if (sid == 0 or sid == total - 1
-            or (sid % stride == 0 and len(acc["samples"]) < FACE_SAMPLES)):
+    if keep:
         acc["samples"].append([round(x, 2), round(y, 2),
                                round(fwd[0], 5), round(fwd[1], 5), round(cs, 5)])
 
@@ -841,7 +889,9 @@ def build_seats(tier, idx, desks=True):
                 y = FY + (r + Q["seat_r_off"]) * math.sin(th)
                 pc = _stamp(S, seat_t, x, y, z, th)
                 bc = _stamp(BKD if (P and BKD) else S, back_t, x, y, z, th)
-                _record(acc, sid, total, stride, x, y, pc, bc)
+                _note(acc, x, y, pc, bc,
+                      keep=(sid == 0 or sid == total - 1
+                            or (sid % stride == 0 and len(acc["samples"]) < FACE_SAMPLES)))
                 sid += 1
             if DD and r > 36.4:
                 # 桌板：本排座前 0.10 起、深 0.30；后端落在前排靠背之后（不穿模）
@@ -1232,6 +1282,11 @@ def setup_lights():
         # 精模材质吃光，池座上补两盏低位面光
         area("池座补光N", (-462, AX + 26, 7.5), (0, 0, 0), 40, 3200)
         area("池座补光S", (-462, AX - 26, 7.5), (0, 0, 0), 40, 3200)
+        # 主席台陈设补光：五排桌椅在 x −502…−510，离 z=21 的台面光 19 m，平方衰减后全黑了
+        # （作者参考图里桌面是亮的）。这盏只照陈设，不动设计。
+        area("主席台补光", (-498.5, AX, 7.2), (0, 0, 0), 22, 700)
+        # 朝观众那道桌前挡板只能从前方打：上方灯照不到立面，整排会读成一条黑带
+        area("主席台面光", (-495.0, AX, 3.4), (0, a(90), 0), 18, 420)
     # 前厅
     area("前厅光", (-350, AX, 19), (0, 0, 0), 70, 1400)
     area("前厅光N", (-350, AX + 70, 16), (a(35), 0, 0), 30, 380)
@@ -1314,7 +1369,9 @@ SHOTS = [
     ("座椅落地", dict(loc=(-460, AX + 14, 3.1), target=(-456, AX + 7, 1.9), lens=50)),
     ("横向过道", dict(loc=(-460, AX - 3, 3.3), target=(-460, AX + 40, 2.8), lens=30)),
     ("二层净空", dict(loc=(-449, AX, 9.3), target=(-444, AX, 12.8), lens=20)),
-    ("主席团座椅", dict(loc=(-500, AX + 7, 2.8), target=(-508, AX + 2, 2.3), lens=45)),
+    # 【2026-11-29】主席台改「五排模块」后原机位贴在桌面上（桌面前缘 x=−501.6、面高 2.26），
+    # 退到台前 4.6 m、抬高到 4.1 m，取 3/4 视角同时看到三道桌面线与台阶。
+    ("主席团座椅", dict(loc=(-497.0, AX + 8.0, 4.1), target=(-507.0, AX + 1.0, 2.15), lens=50)),
     ("池座后区", dict(loc=(-447, AX, 5.2), target=(-431, AX, 4.0), lens=24)),
     ("剖视鸟瞰", dict(loc=(-330, AX + 104, 74), target=(-450, AX - 8, 12), lens=34,
                    hide=("dome", "wall_n", "foyer_ceil"))),
@@ -1331,6 +1388,7 @@ print("BUILD", "precise" if P else "massing", flush=True)
 t0 = time.time()
 build_shell()
 build_stage()
+build_dais()
 build_balcony(D.TIERS[1], 1)
 build_balcony(D.TIERS[2], 2)
 build_rear()
