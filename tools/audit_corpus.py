@@ -175,7 +175,10 @@ BLACKLIST: list[tuple[str, str, str]] = [
     (r"30\.1%", "40.0%", "全球占比旧值"),
     (r"121[,，]?300\s*元", "202,200 元", "人均 GDP 旧值"),
     (r"44\s*个省级", "45 个省级", "省级单位旧稿"),
-    (r"5\s*个直辖市", "6 直辖市", "直辖市旧稿"),
+    (r"共\s*80\s*人", "共 79 人", "政委会人数旧稿"),
+    (r"三品\s*\*\*29\s*人\*\*", "三品 28 人", "政委会三品人数旧稿"),
+    (r"39\s*省＋?6\s*直辖市", "43 省＋2 市", "省级单位旧稿"),
+    (r"(?<!第)六个直辖市", "五直辖市（2025 年前）／四省＋长安市（2026.07 起）", "直辖市旧稿"),
     (r"17\.5\s*亿", "17.8 亿", "人口旧值"),
     (r"汇率\s*6\.97", "6.00", "汇率旧值"),
 ]
@@ -212,6 +215,55 @@ def check_master_table() -> None:
     ):
         if bad in text:
             findings["主数据表"].append(f"{MASTER.name} 政委会人数残留（应为 79）：{why}")
+
+    # ── N-01～N-12 全组断言（2026-11-29 补：原只覆盖 N-08 相关四个字符串）──
+    N_EXPECT: list[tuple[str, list[str], str]] = [
+        ("N-01", ["45（43 省＋2 市）", "43 省"], "省级单位 45＝43 省＋2 市"),
+        ("N-02", ["22（20 部＋2 委）"], "中央组成部门 22＝20 部＋2 委"),
+        ("N-03", ["720 席", "440 席"], "议会议席 720（旧制 440）"),
+        ("N-04", ["300 万", "240 万"], "陆军 300 万（野战 240 万）"),
+        ("N-05", ["1,320", "720", "600"], "海军 1,320＝三大 720＋护航 600"),
+        ("N-06", ["12,800", "19,200"], "空军 12,800 作战／19,200 各型"),
+        ("N-07", ["1,030"], "全民基本补贴 1,030 元"),
+        ("N-08", ["79", "78", "51", "42", "28"], "政委会 79＝78 委员＋主席；51／42／28"),
+        ("N-09", ["396.0", "66.0", "40.0%", "165.0"], "GDP 396 万亿／66 万亿美元／40%／世界 165"),
+        ("N-10", ["6.2 万", "1.2 万"], "品级工资 6.2 万→1.2 万"),
+        ("N-11", ["20%"], "分红股分配池 ≤20%"),
+        ("N-12", ["1,120"], "2027 补贴 1,120 元"),
+    ]
+    rows = {}
+    for line in read(MASTER):
+        m = re.match(r"^\|\s*(N-\d\d)\s*\|", line)
+        if m:
+            rows[m.group(1)] = line
+    missing_n = [k for k in [e[0] for e in N_EXPECT] if k not in rows]
+    if missing_n:
+        findings["主数据表"].append(f"N 组缺行：{'、'.join(missing_n)}")
+    for key, frags, why in N_EXPECT:
+        line = rows.get(key, "")
+        for frag in frags:
+            if frag not in line:
+                findings["主数据表"].append(f"{key}「{why}」缺片段「{frag}」")
+    # N-08 算术：一品 9＋二品 42＋三品 28＝79，且委员 78＝79−1
+    try:
+        g01 = next(l for l in read(MASTER) if l.startswith("| G-01 |"))
+    except StopIteration:
+        g01 = ""
+        findings["主数据表"].append("G-01 行缺失")
+    if g01:
+        m1 = re.search(r"一品\s*(\d+)\s*＋\s*二品\s*(\d+)", g01)
+        m2 = re.search(r"、\s*三品\s*(\d+)", g01)
+        if not (m1 and m2):
+            findings["主数据表"].append("G-01 品级分布（一品／二品／三品）无法解析")
+        else:
+            yi, er, san = int(m1.group(1)), int(m1.group(2)), int(m2.group(1))
+            if (yi, er, san) != (9, 42, 28):
+                findings["主数据表"].append(f"G-01 品级分布 {yi}／{er}／{san}（应 9／42／28）")
+            elif yi + er + san != 79:
+                findings["主数据表"].append(f"品级分布 {yi}＋{er}＋{san} ≠ 79")
+    stats["N-01～N-12"] = "全部 12 条断言通过" if not any(
+        k.startswith("N-") for k in findings["主数据表"]) else "有未平项（见下）"
+
     ok = ("共 79 人" in text) and ("＝**79**" in text) and ("2026.12 为 79 人" in text)
     stats["主表 G-01a"] = "79 人构成三处（G-01a／G-01c／N-08）一致" if ok else "构成行未能自动核对"
 
@@ -412,7 +464,9 @@ def check_lint() -> None:
                        ("check_resume_age", [sys.executable, "tools/check_resume_age.py"]),
                        # 2026-11-14 起纳入：军事编制交叉校验。此前它长期跑不通（陈旧锚点＋作废口径），
                        # 因为不在体检集合里，坏了三轮没人发现；挂进来后口径一漂当场变红。
-                       ("verify_military_orbat", [sys.executable, "tools/verify_military_orbat.py"])):
+                       ("verify_military_orbat", [sys.executable, "tools/verify_military_orbat.py"]),
+                       # 2026-11-29：补上「docs/compose/spec 前置信息无人校验」这条（缺口复查 P2-6）
+                       ("check_compose_spec", [sys.executable, "tools/check_compose_spec.py", "--quiet"])):
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", errors="ignore")
         tail = [l for l in r.stdout.strip().split("\n") if l.strip()]
@@ -680,7 +734,7 @@ P2 = ["卷目", "相关条目", "检查器异常", "既有检查器"]
 SPECIAL = ["小传·年龄"]
 ADVICE = {
     "时代换算": "长安城市志：承宪十年 → 承宪九年（1990 年即承宪九年，十年为 1991）。",
-    "数字口径": "总索引表头「政委会 79→91／二品 41 人」改为「政委会 68→80／二品 42 人」；卷目卷一的「政治局26」改为 27。",
+    "数字口径": "以主表与《口径台账》为准：政委会 79 人（二品 42／三品 28）、政治局 27（9＋18）、省级单位 45（43 省＋2 市）；旧稿残留一律按主表改，历史表述加「沿革」标记。",
     "主数据表": "把缺编号的那一行补成 N-08（事项＝中央政治委员会人数口径），并移到 N-09 之前，三列补齐。",
     "小传": "导语「49 名」与附录 B「49 人」改为 57 人；卷末追述改为「49 人＝政治局 27（含皇帝，并含京畿、江南两州委主席）＋六州州委主席 6＋八州州长 8＋八大军区司令 8」，再＋新设 8 岗＝57 人。",
     "章节编号": "卷三十三补「十三」序号（十四改十三）；长安城市志卷五补 §三 标题「帝国历史档案馆」（同文件 119、397、417 行均用此名）。",
@@ -700,19 +754,18 @@ def render() -> str:
     p1 = sum(len(findings[k]) for k in P1 if k in findings)
     p2 = sum(len(findings[k]) for k in P2 if k in findings)
     sp = sum(len(findings[k]) for k in SPECIAL if k in findings)
-    out = ["# 全库整体体检报告（2026-11-08）", "",
-           "> 由 `tools/audit_corpus.py` 生成；只读检查，不修改任何设定文件。", "",
+    out = ["# 全库整体体检报告（2026-11-29 复查）", "",
+           "> 由 `tools/audit_corpus.py` 生成；只读检查，不修改任何设定文件。",
+           "> 本报告取代 2026-11-08 那一版：其中「related 悬空 23 处」「249 条」「政委会 79→91」等条目"
+           "已随 2026-11 各轮整改关闭，结论按本次实测重写，不再沿用旧文本。", "",
            "## 一、结论", "",
            f"共 {total} 项：**需修 {p1} 项**、提示 {p2} 项、既定特例 {sp} 项。", ""]
-    if p1 == 0:
-        out += ["本轮整改后复查：口径类硬伤已清零——总索引表头与卷目、主数据表 N-08 行、"
-                "卷三十三 §七／§十 重列、小传 49→57 人、长安城市志年号与卷五缺节、"
-                "卷三十三跳号、四处删改残留标点全部改毕；两本合订本已重建。"
-                "百科 249 条与既有三闸门全绿。", ""]
+    if total == 0:
+        out += [f"口径检查全绿：{len(setting_files())} 个设定分卷、{len(baike_files())} 条百科词条"
+                "与既有闸门脚本（军事编制、百科、合订本完整性）全部通过。", ""]
     else:
-        out += ["口径类硬伤集中在三处文件：总索引表头与卷目（政委会 79→91／二品 41／政治局 26）、"
-                "主数据表 N-08 行格式、卷三十三 §七 多列江南州。"
-                "百科 249 条与两本合订本经既有闸门检查全部通过，未发现篇幅、结构、链接、否定句问题。", ""]
+        top = sorted(((k, len(v)) for k, v in findings.items() if v), key=lambda x: -x[1])
+        out += ["未平项分布：" + "、".join(f"{k}（{n}）" for k, n in top[:6]) + "。", ""]
     out += ["## 二、受检范围", "",
            "| 项 | 数量 |", "| --- | --- |",
            f"| 设定分卷（不含两本合订本） | {len(setting_files())} |",

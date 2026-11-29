@@ -20,3 +20,6 @@ tools/palace/assets/*_nor_gl.png
 # 外部 3D 资产（大体积，不入库）
 refs/models/
 !refs/models/**/*.md
+
+# 一次性修订脚本（本轮审计整改用，跑完即弃，不入库）
+tools/_*.py

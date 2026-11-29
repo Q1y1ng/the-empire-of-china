@@ -37,7 +37,7 @@
 <text x="1615.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">中央军事委员会</text>
 <text x="1615.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇帝兼主席</text>
 <rect x="1810" y="286" width="340" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
-<text x="1980.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">监督与司法线</text>
+<text x="1980.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">监督·司法·安全</text>
 <text x="1980.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">纪委·监委·两院·宪法法院·审计院</text>
 <polyline points="260.0,350.0 260.0,380.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <rect x="80" y="380" width="360" height="58" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>

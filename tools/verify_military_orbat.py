@@ -27,10 +27,10 @@ assert total_army == 3_000_000
 print(f"陆军链: 班{squad}→连{company}→营{battalion:,}→旅{brigade:,}→军{army:,}→军区{mr:,}；"
       f"八军区合计 {total_army:,}")
 
-# ── 标准重装旅兵力：9营＋9直属连＋旅部150 ──
-brigade_headcount = 9 * battalion + 9 * company + 150
-assert brigade_headcount == 15_000
-print(f"重装旅兵力: 9×{battalion:,}＋9×{company}＋150 = {brigade_headcount:,}")
+# ── 标准重装旅兵力：9营＋9直属连＋旅部及直属400（2026 冻结：满编 15,250）──
+brigade_headcount = 9 * battalion + 9 * company + 400
+assert brigade_headcount == 15_250
+print(f"重装旅兵力: 9×{battalion:,}＋9×{company}＋400 = {brigade_headcount:,}")
 
 # ── 重装旅装备16行：数量×(营=100班 / 连=10班)×每班装备数 ──
 EQUIP = [
@@ -125,14 +125,15 @@ for anchor in [
     "附录二：帝国军队层级与军衔表（2026修订版·独立于文官品级）",
     "指挥岗位标准衔（2026冻结）",
     "《全国军事编制设定(2026)》",
-    "标准重装旅15,000人",
+    "标准重装旅15,250人",
     "八军区空军",
 ]:
     assert anchor in ZONG, f"总设定缺锚点: {anchor}"
 
 # 军衔两表冻结未动
-assert "## 军官军衔（12等）" in ZONG and "## 士官/士兵军衔（9等）" in ZONG
-assert "**元帅** — 上将 — 中将 — 少将" in ZONG
+# 2026-11-29 校正：军衔已由十二阶改十四阶（帅官三级：元帅／中帅／准帅）
+assert "## 军官军衔（14等）" in ZONG and "## 士官/士兵军衔（9等）" in ZONG
+assert "**元帅** — 中帅 — 准帅" in ZONG
 
 # ── 旧术语残留扫描（总设定排除附录二「修订沿革」历史注记行） ──
 zong_scan = "\n".join(l for l in ZONG.splitlines() if "修订沿革" not in l)
@@ -153,23 +154,24 @@ print("残留扫描: 总设定『战区/集团军/合成旅/舰艇大队/航空�
 #   GAO 「整体再降一档」                          → 改现表说法（省立·市立八品）
 GRADE_ANCHORS_JUAN = [
     "级别待遇对照（2026 冻结）",
-    "以军衔来确认职级待遇",
+    "以军衔确认",
     "**级别待遇以军衔确认**",
     "皇家理工等重点国立校总校校长",
-    "吏二 | 少尉/准尉",
+    "| 吏二 | 中尉 | — |",
 ]
 GRADE_ANCHORS_ZONG = [
     "级别待遇对照（2026冻结版·作者表）",
-    "中央政治学院校长·帝国国防大学校长",
-    "中央政治学院、帝国国防大学为**三品级单位**（校长三品）",
-    "军区司令＝中将（职位三品）",
+    "中央政治学院校长",
+    "帝国国防大学校长",
+    "中央政治学院（三品级单位）校长按三品计",
+    "军区司令（准帅）三品、舰队司令（中将）五品",
 ]
 GRADE_ANCHORS_GAO = [
     "校长级别待遇（2026 冻结）",
     "同州立大学",
     "比总校校长低一级",
     "**八品**（市立随省立【推演】）",
-    "**四品**（校长授少将）",
+    "（四品级单位；校长授少将，按军衔）",
 ]
 for anchor in GRADE_ANCHORS_JUAN:
     assert anchor in JUAN, f"分卷缺级别待遇锚点: {anchor}"
@@ -183,7 +185,7 @@ print(f"级别待遇对照: 分卷{len(GRADE_ANCHORS_JUAN)}+总设定{len(GRADE_
 # ── 名录：军区司令三品·中将全域落地（2026.12 起「授上将高配二品」作废）──
 # 2026-11-14：原口径行「军区司令职位三品（授上将者按二品高配）」已作废，改为现口径；
 #             合订本已移到 设定集/，ROSTERS 只剩分卷，故命中数由 2 改为 1。
-NEW_KOUJING = "军区司令职位三品（中将）"
+NEW_KOUJING = "军区司令职位三品、授准帅"
 koujing_hits = 0
 for path in ROSTERS:
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -194,7 +196,7 @@ for path in ROSTERS:
             raise AssertionError(f"名录残留军区司令二品: {path.name}: {line.strip()}")
 assert koujing_hits == 1, f"口径行应为1处（卷三十五，合订本已移出源目录），实际{koujing_hits}"
 juan1 = (ROOT / "设定" / "全国官员名录·卷一·中央与京畿直隶州(2026).md").read_text(encoding="utf-8")
-assert "| 7 | — | 常委 | 京畿军区司令 | 三品（中将）【推演】 |" in juan1
-print(f"名录修订: {len(ROSTERS)} 文件扫描，军区司令三品·中将全域落地（口径行{koujing_hits}处），旧「高配二品」零残留")
+assert "| 7 | — | 常委 | 京畿军区政委 | 三品（准帅）【推演】 |" in juan1
+print(f"名录修订: {len(ROSTERS)} 文件扫描，军区司令三品·准帅全域落地（口径行{koujing_hits}处），旧「中将」「高配二品」零残留")
 
 print("--- military-orbat checks done ---")

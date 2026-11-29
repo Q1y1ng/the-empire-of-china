@@ -105,7 +105,7 @@
 <text x="710.0" y="729.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">支队</text>
 <text x="710.0" y="756.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">40 艘主力舰</text>
 <text x="710.0" y="776.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">护卫 28＋驱逐 4＋巡洋 8</text>
-<text x="710.0" y="796.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">支队长＝少将（六品）</text>
+<text x="710.0" y="796.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">每舰队 6 个支队</text>
 <polyline points="478.0,755.0 502.0,755.0" fill="none" stroke="#8a9099" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <rect x="950" y="692" width="400" height="126" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.8"/>
 <text x="1150.0" y="729.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">舰艇</text>
@@ -122,8 +122,8 @@
 <rect x="1830" y="692" width="400" height="126" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.8"/>
 <text x="2030.0" y="729.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">班（舰内）</text>
 <text x="2030.0" y="756.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">5 人</text>
-<text x="2030.0" y="776.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">最小战斗单元</text>
-<text x="2030.0" y="796.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">水兵班</text>
+<text x="2030.0" y="776.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">连＝3 个班</text>
+<text x="2030.0" y="796.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">舰内最小编成</text>
 <polyline points="1798.0,755.0 1822.0,755.0" fill="none" stroke="#8a9099" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <text x="70.0" y="852.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">三大舰队：北海／东海／南海，各 6 个支队、合计约 720 艘主力舰、航母 9 艘；另有护航舰队 600 艘（高速巡洋舰 120＋驱逐舰 480）</text>
 <text x="60.0" y="920.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="start">三、空军编制链：军委 → 军 → 旅 → 大队 → 中队 → 小队</text>
@@ -142,19 +142,19 @@
 <text x="1150.0" y="977.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">大队</text>
 <text x="1150.0" y="1004.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">4 个中队</text>
 <text x="1150.0" y="1024.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">60 架</text>
-<text x="1150.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">大队长＝上校（八品）</text>
+<text x="1150.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">每旅 5 个大队</text>
 <polyline points="918.0,1003.0 942.0,1003.0" fill="none" stroke="#8a9099" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <rect x="1390" y="940" width="400" height="126" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.8"/>
 <text x="1590.0" y="977.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">中队</text>
 <text x="1590.0" y="1004.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">3 个小队</text>
 <text x="1590.0" y="1024.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">15 架</text>
-<text x="1590.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">中队长＝中校</text>
+<text x="1590.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">每大队 4 个中队</text>
 <polyline points="1358.0,1003.0 1382.0,1003.0" fill="none" stroke="#8a9099" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <rect x="1830" y="940" width="400" height="126" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.8"/>
 <text x="2030.0" y="977.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">小队</text>
 <text x="2030.0" y="1004.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">5 架／15 人</text>
-<text x="2030.0" y="1024.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">最小战术单元</text>
-<text x="2030.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">飞行员编组</text>
+<text x="2030.0" y="1024.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#1f2328" text-anchor="middle">每中队 3 个小队</text>
+<text x="2030.0" y="1044.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">空军末端编成</text>
 <polyline points="1798.0,1003.0 1822.0,1003.0" fill="none" stroke="#8a9099" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
 <text x="70.0" y="1100.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">八军区空军（每军区 1 个空军军，共 8 个军）；全军作战机约 12,800 架（8×1,200＋直属 3,200），空勤约 38,400 人</text>
 <text x="60.0" y="1148.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="start">四、直属军委的力量与院校科研联勤</text>
