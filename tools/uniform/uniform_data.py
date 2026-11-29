@@ -30,6 +30,9 @@ SRGB = {
     "leather": "#121316",       # 腰带／剑鞘皮
     "eye": "#050506",           # 眼窝
     "mannequin": "#7C776E",     # 人偶头（无面部表情）
+    "shirt": "#1E2229",         # 黑衬衫（比大氅略亮一档）
+    "tie": "#121418",           # 黑领带
+    "shoe": "#0A0B0D",          # 黑皮鞋
 }
 
 
@@ -64,6 +67,9 @@ MATERIALS = {
     "mannequin": dict(color="mannequin", rough=0.52, metal=0.0),
     "imperial_red": dict(color="imperial_red", rough=0.60, metal=0.0),
     "deep_red":  dict(color="deep_red", rough=0.60, metal=0.0),
+    "shirt":     dict(color="shirt", rough=0.78, metal=0.0),
+    "tie":       dict(color="tie", rough=0.72, metal=0.0),
+    "shoe":      dict(color="shoe", rough=0.24, metal=0.0, coat=0.35),
 }
 
 # ------------------------------------------------------------------ 人体（米）
@@ -118,7 +124,7 @@ COAT = dict(
     collar_top=1.622,   # ≈ 下颌
     vent_top=0.900,     # 后开衩起点
     overlap_x=-0.050,   # 双排扣搭门边线（人物右前）
-    buttons_z=[1.445, 1.315, 1.185],
+    buttons_z=[1.330, 1.210, 1.090],
     button_x=0.072,
     button_r=0.0125,
     belt_z=1.075,
@@ -145,8 +151,8 @@ COAT_PROFILE = [
 
 # 袖（肩点 → 肘 → 腕），左袖屈肘按剑，右袖垂放
 ARMS = {
-    "left":  dict(path=[(0.160, 0.004, 1.532), (0.246, 0.030, 1.175), (0.260, 0.086, 1.032)],
-                  radii=[0.070, 0.053, 0.045]),
+    "left":  dict(path=[(0.160, 0.004, 1.532), (0.254, 0.020, 1.140), (0.270, 0.040, 0.858)],
+                  radii=[0.070, 0.051, 0.043]),
     "right": dict(path=[(-0.160, 0.004, 1.532), (-0.254, 0.020, 1.140), (-0.270, 0.045, 0.858)],
                   radii=[0.070, 0.051, 0.043]),
 }
@@ -208,6 +214,18 @@ NAMEPLATE = dict(x=-0.072, z=1.386, w=0.072, h=0.014)
 BREAST_STAR = dict(x=0.092, z=1.258, r=0.048)
 
 POCKET = dict(z=0.900, x=0.150, w=0.112, h=0.016, tilt_deg=16.0)
+
+# 驳领（notch，右襟；左襟镜像）：(x, z) 外轮廓
+LAPEL = dict(
+    thick=0.010, out=0.012,
+    # (z, 内缘 x, 外缘 x)；外缘在 1.455 处收一个 notch
+    edge=[(1.515, 0.050, 0.112), (1.470, 0.047, 0.108),
+          (1.455, 0.045, 0.090), (1.430, 0.043, 0.104),
+          (1.380, 0.039, 0.096), (1.320, 0.034, 0.082)],
+)
+SHIRT = dict(x=0.050, z0=1.320, z1=1.520, out=0.008)
+TIE = dict(w=0.024, z0=1.320, z1=1.505)
+SHOE = dict(length=0.285, width=0.100, height=0.085)
 
 SABER = dict(
     top=(0.255, 0.060, 0.990),   # 鞘口（左胯侧，贴左手指节）

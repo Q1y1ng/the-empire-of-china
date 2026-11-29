@@ -158,12 +158,12 @@ def loft(name, prof, matkey, group, n=48, exp=2.4, cap0=True, cap1=True,
 
 
 def band(name, z0, z1, a0, b0, a1, b1, thick, matkey, group, n=48, exp=2.4,
-         smooth=True, cx=0.0):
+         smooth=True, cx=0.0, cy=0.0):
     """空心环带（腰带/帽墙/袖口/靴筒口）：外壁 + 内壁 + 上下沿，封闭。"""
-    o0 = _ring(z0, a0, b0, n, exp, cx=cx)
-    o1 = _ring(z1, a1, b1, n, exp, cx=cx)
-    i0 = _ring(z0, a0 - thick, b0 - thick, n, exp, cx=cx)
-    i1 = _ring(z1, a1 - thick, b1 - thick, n, exp, cx=cx)
+    o0 = _ring(z0, a0, b0, n, exp, cx=cx, cy=cy)
+    o1 = _ring(z1, a1, b1, n, exp, cx=cx, cy=cy)
+    i0 = _ring(z0, a0 - thick, b0 - thick, n, exp, cx=cx, cy=cy)
+    i1 = _ring(z1, a1 - thick, b1 - thick, n, exp, cx=cx, cy=cy)
     verts = o0 + o1 + i0 + i1
     faces = []
     for k in range(2):
@@ -335,79 +335,154 @@ def build_mannequin():
 
 
 # ------------------------------------------------------------------ 裤与靴
+def _interp_b(prof, z):
+    for (z0, a0, b0), (z1, a1, b1) in zip(prof, prof[1:]):
+        if z1 <= z <= z0:
+            t = (z - z0) / (z1 - z0)
+            return b0 + (b1 - b0) * t
+    return prof[-1][2]
+
+
 def build_legs():
     for sx, tag in ((1, "L"), (-1, "R")):
-        x = sx * D.FIG["hip_half"]
-        # 马裤：胯 → 膝（腿心由胯 0.108 渐变到膝 0.125，收进大衣里）
+        prof = [(0.070, 0.062, 0.068), (0.200, 0.067, 0.073),
+                (0.380, 0.073, 0.079), (0.560, 0.079, 0.085),
+                (0.760, 0.085, 0.091), (0.980, 0.088, 0.094)]
         rings = []
-        for z, a_, b_ in [(0.520, 0.074, 0.080), (0.620, 0.079, 0.085),
-                          (0.760, 0.086, 0.092), (0.900, 0.090, 0.096),
-                          (0.980, 0.092, 0.098)]:
-            cx = sx * (0.108 + (0.125 - 0.108) * (0.980 - z) / 0.460)
-            rings.append(_ring(z, a_, b_, 32, 2.2, cx=cx))
-        _loft_rings("马裤·" + tag, rings, "trouser", "legs", False, False, True)
-        # 靴筒
-        b = D.BOOTS
-        prof = [(b["shaft_bottom"], 0.049, 0.056),
-                (0.160, 0.054, 0.062),
-                (0.280, 0.066, 0.074),
-                (0.380, 0.074, 0.082),
-                (0.450, 0.072, 0.080),
-                (b["shaft_top"], 0.068, 0.076)]
-        loft("靴筒·" + tag, [(z, a, b_) for z, a, b_ in prof], "patent", "boots",
-             n=32, exp=2.2, cap0=False, cap1=True, cx=x)
-        # 靴口翻边
-        band("靴口·" + tag, b["shaft_top"] - b["cuff_h"], b["shaft_top"] + 0.004,
-             0.074, 0.082, 0.072, 0.080, 0.005, "patent", "boots", n=32, exp=2.2,
-             cx=x)
-        # 靴筒前缝
-        seam = [(x, -0.078, 0.470), (x, -0.072, 0.360),
-                (x, -0.062, 0.240), (x, -0.056, 0.130)]
-        tube("靴缝·" + tag, seam, 0.0022, "silk", "boots", n=5)
-        # 脚掌（沿 Y 放样，绕踝关节旋转）
-        pivot = Vector((x, 0.0, 0.10))
-        Rz = Matrix.Rotation(sx * math.radians(8), 4, "Z")
-        Mfoot = Matrix.Translation(pivot) @ Rz @ Matrix.Translation(-pivot)
-        prof = [(0.086, 0.042, 0.046, 0.058), (0.040, 0.050, 0.046, 0.055),
-                (-0.020, 0.053, 0.042, 0.050), (-0.090, 0.051, 0.034, 0.044),
-                (-0.160, 0.044, 0.026, 0.037), (-0.202, 0.031, 0.017, 0.033)]
-        rings = []
-        for y, a_, b_, zc in prof:
+        for z, a_, b_ in reversed(prof):
+            cx = sx * (0.106 + (0.112 - 0.106) * (0.980 - z) / 0.910)
+            rings.append(_ring(z, a_, b_, 32, 2.1, cx=cx))
+        _loft_rings("西裤·" + tag, rings, "trouser", "legs", False, False, True)
+        # 前中折线
+        pts = []
+        for z in (0.10, 0.22, 0.34, 0.46, 0.49):
+            cx = sx * (0.106 + (0.112 - 0.106) * (0.980 - z) / 0.910)
+            pts.append((cx, -_interp_b(prof, z) - 0.001, z))
+        tube("西裤·折线" + tag, pts, 0.0016, "silk", "legs", n=5)
+        # 皮鞋
+        piv = Vector((sx * 0.110, 0.0, 0.06))
+        Mshoe = (Matrix.Translation(piv)
+                 @ Matrix.Rotation(sx * math.radians(8), 4, "Z")
+                 @ Matrix.Translation(-piv))
+        sprof = [(0.088, 0.042, 0.030, 0.050), (0.030, 0.050, 0.032, 0.048),
+                 (-0.030, 0.052, 0.030, 0.046), (-0.100, 0.050, 0.026, 0.043),
+                 (-0.165, 0.042, 0.020, 0.039), (-0.205, 0.028, 0.014, 0.037)]
+        srings = []
+        for y, a_, b_, zc in sprof:
             ring = []
             for i in range(20):
                 t = 2 * math.pi * i / 20
                 c_, s_ = math.cos(t), math.sin(t)
-                xx = x + a_ * math.copysign(abs(c_) ** (2 / 2.8), c_)
-                zz = zc + b_ * math.copysign(abs(s_) ** (2 / 2.8), s_)
-                ring.append((xx, y, zz))
-            rings.append(ring)
-        foot = _loft_rings("靴脚·" + tag, rings, "patent", "boots", True, True, True,
-                           (x, prof[0][0], prof[0][3]), (x, prof[-1][0], prof[-1][3]))
-        foot.matrix_world = Mfoot
-        heel = box("靴跟·" + tag, (x, 0.058, 0.034), (0.076, 0.060, 0.068),
-                   "patent", "boots", bevel=0.008)
-        heel.matrix_world = Mfoot
-        sole = box("靴底·" + tag, (x, -0.052, 0.012), (0.096, 0.300, 0.024),
-                   "patent", "boots", bevel=0.006)
-        sole.matrix_world = Mfoot
-        # 马刺
-        if sx > 0:
-            arc("马刺", (x + sx * 0.010, 0.080, 0.035), 0.026, 0.0035, -70, 70,
-                "gold", "boots", plane="XY", n_arc=20, n_tube=6)
-            sphere("马刺轮", (x + sx * 0.010, 0.080, 0.010), (0.008, 0.008, 0.008),
-                   "gold", "boots")
+                ring.append((sx * 0.110 + a_ * math.copysign(abs(c_) ** (2 / 2.6), c_),
+                             y, zc + b_ * math.copysign(abs(s_) ** (2 / 2.6), s_)))
+            srings.append(ring)
+        shoe = _loft_rings("皮鞋·" + tag, srings, "shoe", "shoes", True, True, True,
+                           (sx * 0.110, sprof[0][0], sprof[0][3]),
+                           (sx * 0.110, sprof[-1][0], sprof[-1][3]))
+        shoe.matrix_world = Mshoe
+        sole = box("鞋底·" + tag, (sx * 0.110, -0.055, 0.012),
+                   (0.100, 0.300, 0.024), "shoe", "shoes", bevel=0.006)
+        sole.matrix_world = Mshoe
+        heel = box("鞋跟·" + tag, (sx * 0.110, 0.058, 0.020),
+                   (0.076, 0.060, 0.040), "shoe", "shoes", bevel=0.006)
+        heel.matrix_world = Mshoe
 
 
 # ------------------------------------------------------------------ 大氅
+def arc_band(name, z0, z1, a, b, thick, th0, th1, matkey, group, n=28, exp=2.2):
+    """半圈空心领带（后领）。th 单位度，90° 为背后。"""
+    def ring_at(z, a_, b_):
+        pts = []
+        for i in range(n + 1):
+            t = math.radians(th0 + (th1 - th0) * i / n)
+            c_, s_ = math.cos(t), math.sin(t)
+            pts.append((a_ * math.copysign(abs(c_) ** (2 / exp), c_),
+                        b_ * math.copysign(abs(s_) ** (2 / exp), s_), z))
+        return pts
+    o0, o1 = ring_at(z0, a, b), ring_at(z1, a, b)
+    i0, i1 = ring_at(z0, a - thick, b - thick), ring_at(z1, a - thick, b - thick)
+    verts = o0 + o1 + i0 + i1
+    faces = []
+    for i in range(n):
+        j = i + 1
+        faces.append((i, j, n + 1 + j, n + 1 + i))
+        faces.append((2 * (n + 1) + j, 2 * (n + 1) + i,
+                      3 * (n + 1) + i, 3 * (n + 1) + j))
+        faces.append((n + 1 + i, n + 1 + j, 3 * (n + 1) + j, 3 * (n + 1) + i))
+        faces.append((j, i, 2 * (n + 1) + i, 2 * (n + 1) + j))
+    faces.append((0, n + 1, 3 * (n + 1), 2 * (n + 1)))
+    faces.append((n, 2 * (n + 1) + n, 3 * (n + 1) + n, n + 1 + n))
+    return _obj(name, verts, faces, matkey, group, True)
+
+
+def build_shirt_tie():
+    S = D.SHIRT
+    # 三角衬衫：上宽下窄，贴胸
+    zs = [S["z1"], 1.480, 1.430, 1.380, S["z0"]]
+    verts = []
+    for z in zs:
+        hw = S["x"] * (z - S["z0"]) / (S["z1"] - S["z0"])
+        y = _coat_y(0.0, z, S["out"])
+        verts.append((-hw, y, z))
+        verts.append((0.0, y, z))
+        verts.append((hw, y, z))
+    faces = []
+    for r in range(len(zs) - 1):
+        for c in range(2):
+            faces.append((r * 3 + c, r * 3 + c + 1,
+                          (r + 1) * 3 + c + 1, (r + 1) * 3 + c))
+    _obj("衬衫", verts, faces, "shirt", "shirt", True)
+    # 衬衫领（绕颈）
+    band("衬衫·领", 1.520, 1.572, 0.070, 0.068, 0.068, 0.066, 0.005,
+         "shirt", "shirt", n=32, exp=2.0)
+    # 领带（薄片）
+    ty = _coat_y(0.0, 1.41, S["out"] + 0.004)
+    box("领带", (0, ty - 0.002, 1.410), (D.TIE["w"], 0.006,
+                                        D.TIE["z1"] - D.TIE["z0"]),
+        "tie", "shirt", bevel=0.002)
+    box("领带·结", (0, ty - 0.004, 1.512), (0.030, 0.012, 0.024),
+        "tie", "shirt", bevel=0.004)
+
+
+def build_lapels():
+    L = D.LAPEL
+    for sx in (1, -1):
+        rows = []
+        for z, xi, xo in L["edge"]:
+            y_in = _coat_y(sx * xi, z, L["out"])
+            y_out = _coat_y(sx * xo, z, L["out"] + 0.004)
+            rows.append(((sx * xi, y_in, z), (sx * xo, y_out, z)))
+        # 每个 z 一行两列，前后两层
+        n = len(rows)
+        front = []
+        for a, b in rows:
+            front.extend([a, b])
+        verts = front + [(x, y + L["thick"], z) for x, y, z in front]
+        faces = []
+        for r in range(n - 1):
+            for c in range(1):
+                i = r * 2 + c
+                faces.append((i, i + 1, i + 3, i + 2))
+                faces.append((2 * n + i, 2 * n + i + 2, 2 * n + i + 3, 2 * n + i + 1))
+        for r in range(n - 1):
+            faces.append((2 * r, 2 * r + 2, 2 * n + 2 * r + 2, 2 * n + 2 * r))
+            faces.append((2 * r + 1, 2 * n + 2 * r + 1, 2 * n + 2 * r + 3, 2 * r + 3))
+        faces.append((0, 2 * n, 2 * n + 1, 1))
+        faces.append((2 * n - 2, 2 * n - 1, 4 * n - 1, 4 * n - 2))
+        _obj(f"驳领{sx}", verts, faces, "coat", "lapel", True)
+        # 金色滚边只走外缘
+        path = [(x, y - 0.0015, z) for x, y, z in [b for a, b in rows]]
+        tube(f"驳领·金边{sx}", path, 0.0016, "gold", "lapel", n=6)
+
+
 def build_coat():
     prof = [(z, a, b) for z, a, b in D.COAT_PROFILE]
     loft("大氅·身", prof, "coat", "coat", n=64, exp=D.COAT["exp"])
-    # 立领（空心，套住颈）
-    band("大氅·立领", D.COAT["collar_bottom"], D.COAT["collar_top"],
-         0.108, 0.098, 0.086, 0.080, 0.007, "coat", "coat", n=48, exp=2.3)
-    # 领口内衬（赤色，微微露出）
-    band("大氅·领衬", D.COAT["collar_top"] - 0.006, D.COAT["collar_top"] + 0.002,
-         0.090, 0.084, 0.090, 0.084, 0.004, "lining", "coat", n=40, exp=2.3)
+    # 后领（只做后半圈；前襟交给驳领）
+    arc_band("大氅·后领", 1.520, 1.572, 0.106, 0.100, 0.006, -30, 210,
+             "coat", "coat", n=30, exp=2.2)
+    build_shirt_tie()
+    build_lapels()
     # 下摆内衬（赤色里子露出一线）
     z = D.COAT["hem"]
     a, b = D.coat_profile_at(z)
@@ -472,43 +547,38 @@ def build_coat():
         wrist = Vector(A["path"][-1])
         elbow = Vector(A["path"][-2])
         t = (wrist - elbow).normalized()
-        for k in range(D.CUFF["bars"]):
-            c = wrist - t * (0.010 + k * D.CUFF["dz"])
-            r = A["radii"][-1] + 0.004
-            arc(f"袖口·金线{tag}{k}", (c.x, c.y, c.z), r, D.CUFF["r"],
-                0, 360, "gold", "sleeves", plane="XZ", n_arc=32, n_tube=6)
+        for k in range(2):
+            zz = wrist.z + 0.022 + k * 0.020
+            band(f"袖口·金线{tag}{k}", zz, zz + 0.009,
+                 A["radii"][-1] + 0.003, A["radii"][-1] + 0.003,
+                 A["radii"][-1] + 0.003, A["radii"][-1] + 0.003,
+                 0.003, "gold", "sleeves", n=24, exp=2.0,
+                 cx=wrist.x, cy=wrist.y)
         # 手套腕口
         band("手套·腕口" + tag, wrist.z - 0.030, wrist.z - 0.004,
              0.050, 0.050, 0.048, 0.048, 0.004, "glove", "hands", n=24, exp=2.0,
              )
-    # 手（白手套：扁手型 + 拇指 + 三道指缝）
-    lw = D.ARMS["left"]["path"][-1]
-    fist = sphere("手套·左", (lw[0] + 0.004, lw[1] + 0.012, lw[2] - 0.034),
-                  (0.038, 0.034, 0.058), "glove", "hands")
-    sphere("手套·左拇指", (lw[0] - 0.026, lw[1] + 0.020, lw[2] - 0.020),
-           (0.012, 0.016, 0.026), "glove", "hands")
-    for k in range(3):
-        zz = lw[2] - 0.050 - k * 0.010
-        tube(f"手套·左缝{k}", [(lw[0] + 0.004, lw[1] + 0.046, zz),
-                                 (lw[0] + 0.004, lw[1] + 0.040, zz - 0.016)],
-             0.0012, "eye", "hands", n=4)
-    rw = D.ARMS["right"]["path"][-1]
-    prof = [(rw[2] - 0.020, 0.030, 0.019), (rw[2] - 0.060, 0.034, 0.020),
-            (rw[2] - 0.100, 0.033, 0.018), (rw[2] - 0.140, 0.026, 0.014)]
-    rings = []
-    for zz, a_, b_ in prof:
-        rings.append([(rw[0] + a_ * math.cos(2 * math.pi * i / 20),
-                       rw[1] + 0.004 + b_ * math.sin(2 * math.pi * i / 20) * 0.7,
-                       zz) for i in range(20)])
-    _loft_rings("手套·右", rings, "glove", "hands", True, True, True,
-                (rw[0], rw[1] + 0.004, prof[0][0]), (rw[0], rw[1] + 0.004, prof[-1][0]))
-    sphere("手套·右拇指", (rw[0] + 0.032, rw[1] + 0.002, rw[2] - 0.070),
-           (0.011, 0.014, 0.030), "glove", "hands")
-    for k in range(3):
-        xx = rw[0] + (k - 1) * 0.013
-        tube(f"手套·右缝{k}", [(xx, rw[1] + 0.018, rw[2] - 0.060),
-                                 (xx, rw[1] + 0.018, rw[2] - 0.135)],
-             0.0010, "eye", "hands", n=4)
+    # 手（白手套：扁平手型 + 拇指 + 指缝）
+    for tag, w_ in (("left", D.ARMS["left"]["path"][-1]),
+                    ("right", D.ARMS["right"]["path"][-1])):
+        px, py, pz = w_
+        prof = [(pz - 0.020, 0.030, 0.019), (pz - 0.060, 0.034, 0.020),
+                (pz - 0.100, 0.033, 0.018), (pz - 0.140, 0.026, 0.014)]
+        rings = []
+        for zz, a_, b_ in prof:
+            rings.append([(px + a_ * math.cos(2 * math.pi * i / 20),
+                           py + 0.004 + b_ * math.sin(2 * math.pi * i / 20) * 0.7,
+                           zz) for i in range(20)])
+        _loft_rings("手套·" + tag, rings, "glove", "hands", True, True, True,
+                    (px, py + 0.004, prof[0][0]), (px, py + 0.004, prof[-1][0]))
+        sphere("手套·拇指" + tag, (px + (0.032 if tag == "right" else -0.032),
+                                   py + 0.002, pz - 0.070),
+               (0.011, 0.014, 0.030), "glove", "hands")
+        for k in range(3):
+            xx = px + (k - 1) * 0.013
+            tube(f"手套·缝{tag}{k}", [(xx, py + 0.018, pz - 0.060),
+                                       (xx, py + 0.018, pz - 0.135)],
+                 0.0010, "eye", "hands", n=4)
 
     # 斜袋缝线（贴面细线，避免平板袋盖穿出弧面）
     for sx in (1, -1):
@@ -844,24 +914,8 @@ def build_saber():
 
 # ------------------------------------------------------------------ 勋章／领章
 def build_kit():
-    build_ribbons()
-    build_nameplate()
-    build_breast_star()
-    # 领章：金线领饰（左右）
-    for sx, tag in ((1, "L"), (-1, "R")):
-        th = math.radians(-90 + sx * 26)
-        a, b = 0.098, 0.092
-        cx, cy = a * math.cos(th), b * math.sin(th)
-        nrm = Vector((math.cos(th), math.sin(th), 0)).normalized()
-        tang = Vector((-math.sin(th), math.cos(th), 0)).normalized()
-        c = Vector((cx, cy, D.COLLAR_TAB["z"])) + nrm * 0.006
-        for k in range(3):
-            off = (k - 1) * 0.014
-            p = c + tang * off
-            box(f"领章·线{tag}{k}", (p.x, p.y, p.z),
-                (0.006, 0.006, 0.044), "gold", "collar", bevel=0.001)
-        star(f"领章·星{tag}", (c.x, c.y - 0.004, c.z + 0.014), 0.008,
-             "gold", "collar", normal="-Y", depth=0.003)
+    # 驳领星已在 build_lapels 里生成；此处保留接口
+    pass
 
 
 # ------------------------------------------------------------------ 布景／灯／机位
@@ -1001,8 +1055,6 @@ build_legs()
 build_coat()
 build_cap()
 build_boards()
-build_aiguillette()
-build_saber()
 build_kit()
 build_stage()
 build_lights()
