@@ -560,8 +560,11 @@ def make_wheat(a0, a1, mats, cross=False):
         ar = math.radians(a)
         # 沿弧指向穗尖的切向
         tx, tz = sgn * math.cos(ar), -sgn * math.sin(ar)
-        taper = (0.88 + 0.12 * math.sin(math.pi * t_ear)
-                 - 0.30 * max(0.0, min(1.0, (t_ear - 0.80) / 0.20)) ** 2)
+        if abs(span) < 250.0:
+            taper = 1.0                      # 局部弧：叶列等大，端头齐切
+        else:
+            taper = (0.88 + 0.12 * math.sin(math.pi * t_ear)
+                     - 0.30 * max(0.0, min(1.0, (t_ear - 0.80) / 0.20)) ** 2)
         for row in (0, 1):
             if t_ear > 0.90 and row == 1:
                 continue
