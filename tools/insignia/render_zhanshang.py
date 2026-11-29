@@ -29,7 +29,7 @@ BY = 244
 
 BAR_W, BAR_DX = 19, 50
 STAR_R = 84
-RING_R = 103
+RING_R = 104
 EMBLEM_CY = 0.505 * BH
 
 GOLD = dict(
@@ -64,12 +64,12 @@ RANKS = [
          bars=("silver", "gold", "silver"), border="gold",
          wreath=(108.0, 252.0), cross=False,
          note="银 · 金 · 银　｜　麦穗 40%",
-         note2="中杠金丝起凸半针；穗自下方环抱，上口敞开"),
+         note2="中杠金丝起凸半针；双穗自下方环抱，上口敞开"),
     dict(name="元帅", order="一品", duty="军委主席 · 军委常务副主席",
          bars=("gold", "gold", "gold"), border="gold",
-         wreath=(58.0, 302.0), cross=True,
-         note="三道金杠　｜　麦穗 244°",
-         note2="金丝双股缠杠；两茎自下方交成叉，上口开 116°"),
+         wreath=(12.0, 348.0), cross=True,
+         note="三道金杠　｜　麦穗 336°",
+         note2="金丝双股缠杠；两茎自下方交成叉，上口留 24°"),
 ]
 
 
@@ -349,86 +349,99 @@ def make_star(R, pal, seed=0, rot=-90.0, rng=None):
 
 
 def grain_sprite(pal, rng, length, width):
-    """一枚麦粒：尖端朝 +x。"""
+    """一枚麦粒：细长枣核形，尖端朝 +x；上缘吃光、下缘压暗、硬轮廓。"""
     w, h = int(length), int(width)
-    pad = 3
+    pad = 4
     img = Image.new("RGBA", (w + 2 * pad, h + 2 * pad), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     top, bot = [], []
-    for i in range(33):
-        t = i / 32.0
+    for i in range(49):
+        t = i / 48.0
         x = pad + t * (w - 1)
-        y = (h / 2.0) * (math.sin(math.pi * t ** 0.86) ** 0.86)
+        y = (h / 2.0) * (math.sin(math.pi * t ** 0.96) ** 0.72)
         top.append((x, pad + h / 2.0 - y))
         bot.append((x, pad + h / 2.0 + y))
     d.polygon(top + bot[::-1], fill=tuple(int(c) for c in pal["mid"]))
+
     arr = np.array(img, np.float32)
-    yy, xx = np.mgrid[0:img.size[1], 0:img.size[0]].astype(np.float32)
-    u = np.clip((xx - pad) / max(w - 1, 1), 0, 1)
-    col = pal["mid"] * 0.80 * (1 - u[..., None]) + pal["light"][None, None, :] * (u[..., None] ** 1.2)
     inside = arr[..., 3] > 8
+    yy, xx = np.mgrid[0:img.size[1], 0:img.size[0]].astype(np.float32)
+    u = np.clip((xx - pad) / max(w - 1, 1), 0, 1)          # 沿长轴
+    v = np.clip((yy - pad) / max(h - 1, 1), 0, 1)          # 沿短轴
+    # 上缘亮 → 下缘暗；两端略收
+    shade = 1.16 - 0.56 * v[:, :, None]
+    shade = shade * (0.86 + 0.14 * np.sin(np.pi * u)[..., None])
+    col = pal["mid"][None, None, :] * shade + pal["light"][None, None, :] * (0.16 * (1 - v)[..., None])
     arr[..., :3] = np.where(inside[..., None], col, 0.0)
-    # 腹沟暗线
-    m = Image.new("L", img.size, 0)
-    ImageDraw.Draw(m).line([(pad + w * 0.10, pad + h * 0.5), (pad + w * 0.98, pad + h * 0.5)],
-                           fill=1, width=1)
-    marr = np.array(m, np.float32) * inside
-    arr[..., :3] = arr[..., :3] * (1 - 0.55 * marr[..., None]) + pal["deep"][None, None, :] * (0.55 * marr[..., None])
-    # 上缘反光
+
+    # 上缘一道亮线（绣线高光）
     hl = Image.new("L", img.size, 0)
-    ImageDraw.Draw(hl).line([(pad + w * 0.16, pad + h * 0.26), (pad + w * 0.86, pad + h * 0.34)],
-                            fill=1, width=max(1, int(h * 0.10)))
+    ImageDraw.Draw(hl).line([(pad + w * 0.10, pad + h * 0.22), (pad + w * 0.92, pad + h * 0.30)],
+                            fill=1, width=max(1, int(h * 0.13)))
     harr = np.array(hl, np.float32) * inside
-    arr[..., :3] = arr[..., :3] * (1 - 0.5 * harr[..., None]) + pal["spec"][None, None, :] * (0.5 * harr[..., None])
-    # 轮廓暗边：把相邻麦粒分开，免得糊成一根绳
-    a_img = Image.fromarray((np.where(inside, 255, 0)).astype(np.uint8), "L")
-    er = np.array(a_img.filter(ImageFilter.MinFilter(max(3, int(h * 0.16) * 2 + 1))), np.float32)
+    arr[..., :3] = arr[..., :3] * (1 - 0.65 * harr[..., None]) + pal["spec"][None, None, :] * (0.65 * harr[..., None])
+
+    # 硬轮廓
+    a_img = Image.fromarray(np.where(inside, 255, 0).astype(np.uint8), "L")
+    er = np.array(a_img.filter(ImageFilter.MinFilter(3)), np.float32)
     edge = np.clip(np.array(a_img, np.float32) - er, 0, 255) / 255.0
-    arr[..., :3] = arr[..., :3] * (1 - 0.55 * edge[..., None]) + \
-        pal["deep"][None, None, :] * (0.55 * edge[..., None])
+    arr[..., :3] = arr[..., :3] * (1 - 0.38 * edge[..., None]) + pal["deep"][None, None, :] * (0.38 * edge[..., None])
     arr[..., 3] = np.where(inside, 255, 0)
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
 
 
 def make_wreath(R, a0, a1, pal, rng, cross=False):
-    """麦穗环：一股穗轴 + 两列交错麦粒（外列外张、内列内收）+ 细芒。"""
-    pad = int(R * 0.52)
+    """麦穗环（国徽式）：两列细长麦粒人字叠瓦成一圈细穗，
+    外缘吃光、内缘压暗，穗尖收细并出芒。"""
+    pad = int(R * 0.55)
     size = int(2 * (R + pad))
     cx = cy = size / 2.0
-    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-
-    span = a1 - a0
-    n = max(8, int(abs(span) / 10.6))
-    step = span / n
-    gold_line = tuple(int(c) for c in pal["mid"] * 0.55) + (255,)
-    awn_col = tuple(int(c) for c in pal["light"]) + (150,)
+    span = float(a1 - a0)
+    half = abs(span) / 2.0
+    DR = px(4.7)                      # 两列相对穗轴的偏移
+    TILT = 38.0                       # 麦粒与穗轴的夹角
+    GL, GW = 30.0, 8.4                # 麦粒长 / 宽（逻辑像素）
 
     def at(a, rad):
         ar = math.radians(a)
         return (cx + rad * math.sin(ar), cy - rad * math.cos(ar))
 
-    # 穗轴：一根细股，压在麦粒下面
-    for off in (-px(1.3), px(1.3)):
+    def sstep(x, e0, e1):
+        t = min(max((x - e0) / (e1 - e0), 0.0), 1.0)
+        return t * t * (3 - 2 * t)
+
+    n = max(16, int(abs(span) / 5.0))
+    step = span / n
+    stem_col = tuple(int(c) for c in pal["mid"] * 0.78) + (255,)
+    awn_col = tuple(int(c) for c in pal["light"]) + (170,)
+
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for off in (-px(0.9), px(0.9)):
         path = [at(a0 + step * i, R + off) for i in range(n + 1)]
-        d.line(path, fill=gold_line, width=max(1, px(1.3)), joint="curve")
+        d.line(path, fill=stem_col, width=1, joint="curve")
 
     for i in range(n + 1):
-        t = (i + 0.5) / (n + 1)
-        taper = 0.42 + 0.58 * math.sin(math.pi * min(max(t, 0.0), 1.0))
-        for row, (dr, tilt, ln, wd) in enumerate((
-                (px(7.0), 56.0, 34.0, 10.6),
-                (-px(3.4), 26.0, 27.0, 9.6),)):
-            a = a0 + step * i + (0.5 * step if row == 0 else 0.0)
-            ar = math.radians(a)
-            sgn = -1.0 if (a % 360.0) < 180.0 else 1.0
-            base = math.atan2(sgn * math.sin(ar), sgn * math.cos(ar))
-            outw = (math.sin(ar), -math.cos(ar))
-            crs = math.cos(base) * outw[1] - math.sin(base) * outw[0]
-            osign = 1.0 if crs > 0 else -1.0
-            ang = base + osign * math.radians(tilt)
-            L = px(ln * taper * (1.0 + 0.04 * math.sin(i * 1.7 + row)))
-            W = px(wd * (0.90 + 0.10 * taper))
+        a = a0 + step * i
+        ar = math.radians(a)
+        dth = abs(((a - 180.0 + 180.0) % 360.0) - 180.0)
+        t_ear = min(dth / half, 1.0)
+        sgn = -1.0 if (a % 360.0) < 180.0 else 1.0
+        base = math.atan2(sgn * math.sin(ar), sgn * math.cos(ar))
+        outw = (math.sin(ar), -math.cos(ar))
+        crs = math.cos(base) * outw[1] - math.sin(base) * outw[0]
+        osign = 1.0 if crs > 0 else -1.0
+
+        taper = (0.62 + 0.38 * math.sin(math.pi * t_ear)
+                 - 0.34 * sstep(t_ear, 0.62, 1.0) - 0.22 * sstep(t_ear, 0.88, 1.0))
+
+        for row in (0, 1):
+            if t_ear > 0.90 and row == 1:
+                continue
+            ang = base + osign * math.radians(TILT) * (1.0 if row == 0 else -1.0)
+            dr = DR if row == 0 else -DR
+            L = px(GL * max(taper, 0.16))
+            W = px(GW * (0.80 + 0.20 * max(taper, 0.16)))
             key = (round(L), round(W))
             if key not in _SPRITE_CACHE:
                 _SPRITE_CACHE[key] = grain_sprite(pal, rng, L, W)
@@ -438,36 +451,31 @@ def make_wreath(R, a0, a1, pal, rng, cross=False):
             gy += math.sin(ang) * L * 0.26
             rot = sp.rotate(-math.degrees(ang), expand=True, resample=Image.BICUBIC)
             img.alpha_composite(rot, (int(gx - rot.size[0] / 2), int(gy - rot.size[1] / 2)))
-            # 芒：每粒一支，短而外扫
-            tipx = gx + math.cos(ang) * L * 0.54
-            tipy = gy + math.sin(ang) * L * 0.54
-            a2 = ang + osign * math.radians(9 + 7 * rng.random())
-            ln2 = px(8 + 5 * rng.random()) * (0.7 + 0.3 * taper)
-            ex, ey = tipx + math.cos(a2) * ln2, tipy + math.sin(a2) * ln2
-            d.line([(tipx, tipy), (ex, ey)], fill=awn_col, width=1)
 
-    # 两茎下交成叉（草图里的 X）
-    if cross:
-        cxr, cyr = at(180.0, R * 1.17)
-        for k in (-1, 1):
-            p_in = at(180.0 + 11.0 * k, R * 1.02)
-            p_out = at(180.0 - 11.0 * k, R * 1.32)
-            d.line([p_in, p_out], fill=gold_line, width=max(1, px(1.8)))
-            d.line([p_in, p_out], fill=tuple(int(c) for c in pal["mid"]) + (255,),
-                   width=1)
-
-    # 穗尖三芒
-    for end_a, sgn in ((a0, 1), (a1, -1)):
+    # 穗尖芒
+    for end_a, sgn in ((a0, -1.0), (a1, 1.0)):
         ar = math.radians(end_a)
         tan = (math.cos(ar) * sgn, math.sin(ar) * sgn)
         outw = (math.sin(ar), -math.cos(ar))
         bx, by = at(end_a, R)
-        for k in (-1, 1):
-            ang = math.atan2(tan[1], tan[0]) + math.radians(12 * k)
-            vx, vy = math.cos(ang) + outw[0] * 0.38, math.sin(ang) + outw[1] * 0.38
+        for k in (-1.6, -0.5, 0.6, 1.7):
+            ang = math.atan2(tan[1], tan[0]) + math.radians(5.0 * k)
+            vx = math.cos(ang) + outw[0] * 0.26
+            vy = math.sin(ang) + outw[1] * 0.26
             nn = math.hypot(vx, vy) or 1
-            d.line([(bx, by), (bx + vx / nn * px(13), by + vy / nn * px(13))],
-                   fill=tuple(int(c) for c in pal["light"]) + (135,), width=1)
+            ln = px(9 + 5 * rng.random())
+            d.line([(bx, by), (bx + vx / nn * ln, by + vy / nn * ln)],
+                   fill=awn_col, width=1)
+
+    # 两茎下交成叉
+    if cross:
+        for k in (-1, 1):
+            p_in = at(180.0 + 6.0 * k, R - px(1.0))
+            p_out = at(180.0 - 8.0 * k, R * 1.06)
+            d.line([p_in, p_out], fill=tuple(int(c) for c in pal["deep"] * 1.05) + (255,),
+                   width=max(1, px(2.2)))
+            d.line([p_in, p_out], fill=tuple(int(c) for c in pal["mid"] * 0.80) + (255,),
+                   width=max(1, px(1.1)))
     return img
 
 
