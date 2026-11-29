@@ -58,7 +58,11 @@ assert 10 + 69 + 195 == 274
 assert 20 + 53 + 53 + 8 == 134
 assert 274 + 134 + 9 == 417
 assert 417 + 3 == 420
-assert len(rows3) == 36 and len(rows5) == 50 and len(rows6) == 135 and len(c9) == 9
+# 2026-11-29：「### 一、中央科学教育…」小节含两张编号表（国际轨／国内轨各 9 行），
+# 逐行计数得 18，按去重后的序号断言 C9 九校；行数须是 9 的整数倍。
+assert sorted(set(int(x) for x in c9)) == list(range(1, 10)), f"C9 序号异常：{sorted(set(c9))}"
+assert len(c9) % 9 == 0 and 9 <= len(c9) <= 18, f"C9 行数异常：{len(c9)}"
+assert len(rows3) == 36 and len(rows5) == 50 and len(rows6) == 135
 # no double-count formula residues
 assert "本部政警" not in text or "不另计" in text
 assert "2＋8＋21＋53＋53" not in text

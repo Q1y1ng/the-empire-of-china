@@ -466,7 +466,9 @@ def check_lint() -> None:
                        # 因为不在体检集合里，坏了三轮没人发现；挂进来后口径一漂当场变红。
                        ("verify_military_orbat", [sys.executable, "tools/verify_military_orbat.py"]),
                        # 2026-11-29：补上「docs/compose/spec 前置信息无人校验」这条（缺口复查 P2-6）
-                       ("check_compose_spec", [sys.executable, "tools/check_compose_spec.py", "--quiet"])):
+                       ("check_compose_spec", [sys.executable, "tools/check_compose_spec.py", "--quiet"]),
+                       # 2026-11-29：高教联盟闸门（README 列为定稿判据）此前不在体检集合里，进来一起跑
+                       ("verify_higher_ed_alliances", [sys.executable, "tools/verify_higher_ed_alliances.py"])):
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True,
                            encoding="utf-8", errors="ignore")
         tail = [l for l in r.stdout.strip().split("\n") if l.strip()]
