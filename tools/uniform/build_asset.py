@@ -39,7 +39,7 @@ MAT = {
     "gold": D.srgb_lin(D.SRGB["gold"]),
     "red": D.srgb_lin(D.SRGB["imperial_red"]),
     "glove": (0.72, 0.70, 0.65),
-    "skin": (0.10, 0.095, 0.09),
+    "skin": (0.035, 0.033, 0.031),
 }
 
 
@@ -155,6 +155,12 @@ def obj_from(name, verts, faces, material, smooth=True):
     me.from_pydata([Vector(v) for v in verts], [], faces)
     me.validate()
     me.update()
+    import bmesh as _bm
+    _b = _bm.new()
+    _b.from_mesh(me)
+    _bm.ops.recalc_face_normals(_b, faces=_b.faces)
+    _b.to_mesh(me)
+    _b.free()
     if smooth:
         for p in me.polygons:
             p.use_smooth = True
@@ -188,7 +194,7 @@ def loft(name, prof, material, n=32, exp=2.0):
 
 
 # 头（人台，无五官）
-HEAD_DZ = 0.145
+HEAD_DZ = 0.165
 head_rings = [ring(z + HEAD_DZ, a, b, 40, 2.0, yo) for z, a, b, yo in D.HEAD]
 head = obj_from("人台头", [v for r in head_rings for v in r],
                 [(k * 40 + i, k * 40 + (i + 1) % 40,
@@ -221,7 +227,14 @@ for i in range(nv + 1):
 fs = []
 for i in range(nv):
     fs.append((i, i + 1, nv + 1 + i + 1, nv + 1 + i))
-_ = obj_from("帽檐", vs, fs, leather_m, True)
+# 帽檐下表面（加厚）
+vs2 = [(x, y, z - 0.006) for x, y, z in vs]
+fs2 = [(i, i + 1, nv + 1 + i + 1, nv + 1 + i) for i in range(nv)]
+vs_all = vs + vs2
+fs_all = fs + [(a + len(vs), b + len(vs), c + len(vs), d + len(vs)) for a, b, c, d in fs]
+for i in range(nv + 1):
+    fs_all.append((i, len(vs) + i, len(vs) + nv + 1 + i, nv + 1 + i))
+_ = obj_from("帽檐", vs_all, fs_all, leather_m, True)
 # 帽徽（星+穗）
 import bmesh
 for ang in (0,):
@@ -282,7 +295,7 @@ plane = bpy.data.meshes.new("地")
 plane.from_pydata([(-6, -6, 0), (6, -6, 0), (6, 6, 0), (-6, 6, 0)], [], [(0, 1, 2, 3)])
 floor = bpy.data.objects.new("地", plane)
 col.objects.link(floor)
-floor.data.materials.append(emat("台面", (0.008, 0.009, 0.011), 0.35))
+floor.data.materials.append(emat("台面", (0.020, 0.021, 0.024), 0.45))
 
 
 def light(name, loc, target, energy, size, color):
@@ -296,7 +309,7 @@ def light(name, loc, target, energy, size, color):
     ob.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
 
 
-light("主光", (0.0, -4.2, 2.2), (0, 0, 1.1), 240, 4.0, (1.0, 0.96, 0.91))
+light("主光", (0.0, -4.2, 2.2), (0, 0, 1.1), 320, 4.0, (1.0, 0.96, 0.91))
 light("左补", (3.0, -2.6, 1.6), (0, 0, 1.05), 65, 3.0, (0.90, 0.94, 1.0))
 light("右补", (-3.0, -2.6, 1.6), (0, 0, 1.05), 55, 3.0, (1.0, 0.95, 0.92))
 light("顶光", (0, -0.8, 3.8), (0, 0, 1.35), 70, 1.8, (1.0, 0.97, 0.94))
@@ -335,7 +348,7 @@ sc.render.image_settings.file_format = "WEBP"
 sc.render.image_settings.quality = 92
 sc.view_settings.view_transform = "AgX"
 sc.view_settings.look = "AgX - Medium High Contrast"
-sc.view_settings.exposure = 0.55
+sc.view_settings.exposure = 1.0
 
 SHOTS = [
     ("正面", dict(loc=(0, -5.2, 1.0), target=(0, 0, 1.0), ortho=2.05, ar=0.72)),
