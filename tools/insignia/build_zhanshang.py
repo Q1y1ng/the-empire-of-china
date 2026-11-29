@@ -27,10 +27,10 @@ STAR_R = 18.0
 RING_R = 21.4
 BAR_DX, BAR_W, BAR_H = 8.45, 2.8, 0.45
 EMBLEM_Z = 0.0        # 板心在原点：板 z ∈ [-55, +55]
-EMBLEM_Y = -0.55      # 帅星离板面（mm）：杠顶约 -0.44，星贴其上
-WREATH_Y = -0.09      # 麦穗环平铺在板面上（刺绣贴片），不与抬起的杠抢层
+EMBLEM_Y = -0.96      # 帅星离板面（mm）：压在杠（0.50）、穗带、叶层之上
+WREATH_Y = -0.70      # 穗带中心：位于杠顶(-0.50)与叶层(-0.82)之间
 
-GRAIN_L, GRAIN_W, GRAIN_DR = 26 * PX, 8.4 * PX, 4.6 * PX
+GRAIN_L, GRAIN_W, GRAIN_DR = 40 * PX, 19 * PX, 5.2 * PX
 GOLD = (0.830, 0.575, 0.150, 1.0)
 SILV = (0.700, 0.735, 0.775, 1.0)
 
@@ -254,12 +254,76 @@ def mat_silver():
 
 
 def mat_star():
-    return _base_mat("gold_star", GOLD, 1.0, 0.18, aniso=0.9,
-                     weave=("warp", 7000.0, 0.0), weave_strength=0.10,
-                     tex_scale=1800.0)
+    m = _base_mat("gold_star", GOLD, 1.0, 0.20, aniso=0.9,
+                  weave=("warp", 7000.0, 0.0), weave_strength=0.10,
+                  tex_scale=1800.0)
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.feature = "DISTANCE_TO_EDGE"
+    vor.inputs["Scale"].default_value = 110.0
+    nt.links.new(tc.outputs["Object"], vor.inputs["Vector"])
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 900.0
+    noise.inputs["Detail"].default_value = 6.0
+    nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+    mix = nt.nodes.new("ShaderNodeMixRGB")
+    mix.blend_type = "ADD"
+    mix.inputs["Fac"].default_value = 0.35
+    nt.links.new(vor.outputs["Distance"], mix.inputs["Color1"])
+    nt.links.new(noise.outputs["Fac"], mix.inputs["Color2"])
+    bmp = nt.nodes.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.85
+    bmp.inputs["Distance"].default_value = 0.00022
+    nt.links.new(mix.outputs["Color"], bmp.inputs["Height"])
+    nt.links.new(bmp.outputs["Normal"], b.inputs["Normal"])
+    return m
 
 
 # ---------------------------------------------------------------- 几何
+def board_outline(w, h, r=6.0, apex=9.0, flat=14.0, seg=10):
+    """山形头肩章轮廓：下两角圆角，上部收成一顶尖冠（顶宽 flat）。"""
+    pts = []
+    # 下边 + 两下角
+    for i in range(seg + 1):
+        a = math.radians(180 + 90 * i / seg)
+        pts.append((-(w / 2 - r) + r * math.cos(a), -(h / 2 - r) + r * math.sin(a)))
+    for i in range(seg + 1):
+        a = math.radians(270 + 90 * i / seg)
+        pts.append(((w / 2 - r) + r * math.cos(a), -(h / 2 - r) + r * math.sin(a)))
+    # 右侧直边 → 右肩 → 冠顶 → 左肩 → 左侧直边
+    z_shoulder = h / 2 - apex
+    pts.append((w / 2, z_shoulder))
+    pts.append((flat / 2, h / 2))
+    pts.append((-flat / 2, h / 2))
+    pts.append((-w / 2, z_shoulder))
+    return pts
+
+
+def inset_pts(pts, d):
+    """多边形逐点内缩：按相邻两边法线的角平分线内移 d。"""
+    n = len(pts)
+    out = []
+    for i in range(n):
+        x0, z0 = pts[(i - 1) % n]
+        x1, z1 = pts[i]
+        x2, z2 = pts[(i + 1) % n]
+        e1 = (x1 - x0, z1 - z0)
+        e2 = (x2 - x1, z2 - z1)
+        n1 = math.hypot(*e1) or 1
+        n2 = math.hypot(*e2) or 1
+        # 内法线（顺时针多边形取左手）
+        n1 = (-e1[1] / n1, e1[0] / n1)
+        n2 = (-e2[1] / n2, e2[0] / n2)
+        bx, bz = n1[0] + n2[0], n1[1] + n2[1]
+        bn = math.hypot(bx, bz) or 1
+        bx, bz = bx / bn, bz / bn
+        cosh = max(0.35, abs(bx * n1[0] + bz * n1[1]))
+        out.append((x1 + bx * d / cosh, z1 + bz * d / cosh))
+    return out
+
+
 def rounded_rect_pts(w, h, r, seg=10):
     pts = []
     corners = [(w / 2 - r, h / 2 - r, 0.0), (-(w / 2 - r), h / 2 - r, 90.0),
@@ -320,7 +384,7 @@ def prism(name, pts, t_mm, y0_mm, mat, bevel_mm=0.2):
     return ob
 
 
-def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=10, flat=1.0):
+def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=10, flat=1.0, thick=None):
     """三股搓绳：沿折线路径绕出 3 条螺旋，用作竖杠与滚条。"""
     # 弧长
     cum = [0.0]
@@ -358,6 +422,15 @@ def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=1
             oz = radius * (math.cos(ang) * nz)
             oy = radius * math.sin(ang) * flat
             sp.points[j].co = ((px + ox) * MM, (y + oy) * MM, (pz + oz) * MM, 1)
+    if thick:
+        half = (radius * flat + strand_r) * MM
+        cu_scale = (thick * 0.5 * MM) / half
+        ob = bpy.data.objects.new(name, cu)
+        ob.data.materials.append(mat)
+        bpy.context.collection.objects.link(ob)
+        ob.scale = (1.0, cu_scale, 1.0)
+        ob.location.y = -thick * 0.5 * MM
+        return ob
     ob = bpy.data.objects.new(name, cu)
     ob.data.materials.append(mat)
     bpy.context.collection.objects.link(ob)
@@ -365,7 +438,7 @@ def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=1
 
 
 def make_board(mat):
-    return prism("board", rounded_rect_pts(BOARD_W, BOARD_H, BOARD_R, 14),
+    return prism("board", board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12),
                  BOARD_T, 0.0, mat, bevel_mm=0.35)
 
 
@@ -389,7 +462,7 @@ def faceted_star(R, height, name="star"):
     n = len(ring)
     for i in range(n):
         bm.faces.new((apex, ring[i], ring[(i + 1) % n]))
-    back = bm.verts.new((0, hm * 0.22, 0))
+    back = bm.verts.new((0, 0.0, 0))
     for i in range(n):
         bm.faces.new((back, ring[(i + 1) % n], ring[i]))
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
@@ -412,7 +485,7 @@ def grain_base(mat):
     bm.from_mesh(ob.data)
     for v in bm.verts:
         t = max(0.0, min(1.0, v.co.x + 0.5))
-        f = math.sin(math.pi * t) ** 0.62
+        f = math.sin(math.pi * t) ** 0.45
         v.co.x = v.co.x * GRAIN_L * MM
         v.co.y = v.co.y * f * GRAIN_W * MM * 0.36
         v.co.z = v.co.z * f * GRAIN_W * MM * 0.52
@@ -468,10 +541,9 @@ def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band", y0=None):
 
 
 def make_wheat(a0, a1, mats, cross=False):
-    wheat_band(a0, a1, RING_R, 1.45, 0.34, mats["gold"], y0=WREATH_Y)
     span = a1 - a0
     half = abs(span) / 2.0
-    n = max(14, int(abs(span) / 5.4))
+    n = max(12, int(abs(span) / 6.4))
     step = span / n
     base = grain_base(mats["gold"])
     base.location = (0, 0, -0.5)          # 模板藏到板后
@@ -494,7 +566,7 @@ def make_wheat(a0, a1, mats, cross=False):
         for row in (0, 1):
             if t_ear > 0.90 and row == 1:
                 continue
-            ang = math.atan2(tz, tx) + math.radians(38.0) * (1 if row == 0 else -1)
+            ang = math.atan2(tz, tx) + math.radians(34.0) * (1 if row == 0 else -1)
             dr = GRAIN_DR if row == 0 else -GRAIN_DR
             x, z = pos(a, RING_R + dr)
             g = base.copy()
@@ -505,9 +577,9 @@ def make_wheat(a0, a1, mats, cross=False):
             g.rotation_mode = "XYZ"
             g.rotation_euler = (0.0, math.atan2(-dz, dx), 0.0)
             s = max(0.26, taper)
-            g.scale = (s, s * 0.35, s)
+            g.scale = (s, s * 0.20, s)
             g.scale = (s, s, s)
-            g.location = (x * MM, (WREATH_Y - 0.10) * MM, (z + EMBLEM_Z) * MM)
+            g.location = (x * MM, (WREATH_Y - 0.34) * MM, (z + EMBLEM_Z) * MM)
             # 轻微随机
     bpy.data.objects.remove(base, do_unlink=True)
 
@@ -520,7 +592,7 @@ def make_wheat(a0, a1, mats, cross=False):
     for i in range(n + 1):
         a = a0 + step * i
         x, z = pos(a, RING_R)
-        sp.points[i].co = (x * MM, (WREATH_Y - 0.12) * MM, (z + EMBLEM_Z) * MM, 1)
+        sp.points[i].co = (x * MM, (WREATH_Y - 0.04) * MM, (z + EMBLEM_Z) * MM, 1)
     ob = bpy.data.objects.new("rachis", cu)
     ob.data.materials.append(mats["gold"])
     bpy.context.collection.objects.link(ob)
@@ -557,8 +629,8 @@ def make_wheat(a0, a1, mats, cross=False):
             x1, z1 = pos(180.0 - 8.0 * k, RING_R * 1.06)
             sp = cu3.splines.new("POLY")
             sp.points.add(1)
-            sp.points[0].co = (x0 * MM, (WREATH_Y - 0.05) * MM, (z0 + EMBLEM_Z) * MM, 1)
-            sp.points[1].co = (x1 * MM, (WREATH_Y - 0.05) * MM, (z1 + EMBLEM_Z) * MM, 1)
+            sp.points[0].co = (x0 * MM, (WREATH_Y - 0.02) * MM, (z0 + EMBLEM_Z) * MM, 1)
+            sp.points[1].co = (x1 * MM, (WREATH_Y - 0.02) * MM, (z1 + EMBLEM_Z) * MM, 1)
         ob3 = bpy.data.objects.new("cross", cu3)
         ob3.data.materials.append(mats["gold"])
         bpy.context.collection.objects.link(ob3)
@@ -568,17 +640,18 @@ def build_rank(rank, mats, offset_x):
     """建一块板，所有物体统一平移 offset_x。"""
     before = set(bpy.data.objects.keys())
     make_board(mats["satin"])
-    rope("piping", rounded_rect_pts(BOARD_W, BOARD_H, BOARD_R, 14) + [rounded_rect_pts(BOARD_W, BOARD_H, BOARD_R, 14)[0]],
-         0.55, 0.38, 4.2, mats[rank["border"]], y=-0.46, per_turn=8, flat=0.60)
-    poly_curve("inner_line", rounded_rect_pts(BOARD_W - 2.4, BOARD_H - 2.4, BOARD_R - 1.2, 12),
-               depth=0.14 * MM, mat=mats[rank["border"]], y=-0.0003)
+    outline = board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12)
+    outline = inset_pts(outline, 1.7)
+    rope("piping", outline + [outline[0]],
+         0.55, 0.38, 4.2, mats[rank["border"]], y=0.0, per_turn=8, flat=0.60, thick=0.72)
+    pass
     for k, which in enumerate(rank["bars"]):
         bx = (k - 1) * BAR_DX
         under = prism(f"bar_base{k}", rounded_rect_pts(BAR_W - 0.5, 96.0, 0.55, 4),
                       0.16, -0.16, mats[which], bevel_mm=0.04)
         under.location.x += bx
-        rope(f"bar{k}", [(bx, -48.0), (bx, 48.0)], 0.86, 0.50, 3.3, mats[which], flat=0.16,
-             y=-0.30, per_turn=9)
+        rope(f"bar{k}", [(bx, -48.0), (bx, 48.0)], 0.86, 0.50, 3.3, mats[which],
+             y=0.0, per_turn=9, thick=0.50)
         # 曲线转网格后原点在世界原点，这里直接平移
     st = faceted_star(STAR_R, 4.2)
     st.data.materials.append(mats["star"])
@@ -654,6 +727,49 @@ def render(path, res=900, samples=48, aspect=0.66):
     bpy.ops.render.render(write_still=True)
 
 
+def diagnose():
+    """真实三角面相交：报告各对物体的 overlap 面数。"""
+    from mathutils.bvhtree import BVHTree
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+
+    def tree(ob):
+        me = ob.evaluated_get(deps).to_mesh()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.transform(ob.matrix_world)
+        t = BVHTree.FromBMesh(bm)
+        bm.free()
+        return t
+
+    groups = {"board": [], "bar": [], "star": [], "wreath": [], "leaf": []}
+    for ob in bpy.data.objects:
+        if ob.type != "MESH":
+            continue
+        n = ob.name
+        if n.startswith("board"):
+            groups["board"].append(ob)
+        elif n.startswith(("bar", "bar_base")):
+            groups["bar"].append(ob)
+        elif n.startswith("star"):
+            groups["star"].append(ob)
+        elif n.startswith(("wheat_band", "rachis", "cross")):
+            groups["wreath"].append(ob)
+        elif n.startswith(("grain", "leaf")):
+            groups["leaf"].append(ob)
+    cache = {g: [tree(o) for o in obs] for g, obs in groups.items()}
+    pairs = [("star", "bar"), ("star", "wreath"), ("star", "leaf"), ("wreath", "bar"),
+             ("leaf", "bar"), ("leaf", "wreath"), ("bar", "bar")]
+    for a, b in pairs:
+        total = 0
+        for ta in cache[a]:
+            for tb in cache[b]:
+                if ta is tb:
+                    continue
+                total += len(ta.overlap(tb))
+        print(f"[diag] {a} x {b}: {total} 面相交")
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     opts = {}
@@ -680,6 +796,9 @@ def main():
 
     view = opts.get("view", "front")
     aspect = 0.66
+    if "--diagnose" in argv:
+        diagnose()
+        return
     if view == "macro":
         setup_camera("front", ortho=0.062, cx=0.072, cz=0.0)
     elif view == "hero":
