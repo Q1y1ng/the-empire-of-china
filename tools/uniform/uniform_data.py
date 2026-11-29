@@ -45,7 +45,7 @@ def srgb_lin(hexstr):
 
 # 材质表：色名 / 粗糙度 / 金属度 / 备注
 MATERIALS = {
-    "coat":      dict(color="xuan_black", rough=0.84, metal=0.0, sheen=0.35),
+    "coat":      dict(color="xuan_black", rough=0.90, metal=0.0, sheen=0.10),
     "wool":      dict(color="black_wool", rough=0.88, metal=0.0, sheen=0.30),
     "silk":      dict(color="black_silk", rough=0.45, metal=0.0),
     "lining":    dict(color="imperial_red", rough=0.52, metal=0.0),   # 赤色里衬
@@ -53,13 +53,13 @@ MATERIALS = {
     "gold":      dict(color="gold", rough=0.26, metal=1.0),
     "gold_soft": dict(color="gold_light", rough=0.34, metal=0.95),
     "silver":    dict(color="silver", rough=0.22, metal=1.0),
-    "patent":    dict(color="patent", rough=0.26, metal=0.0, coat=0.35),
+    "patent":    dict(color="patent", rough=0.45, metal=0.0, coat=0.05),
     "glove":     dict(color="glove", rough=0.72, metal=0.0),
     "skin":      dict(color="skin", rough=0.62, metal=0.0),
     "steel":     dict(color="steel", rough=0.18, metal=1.0),
     "leather":   dict(color="leather", rough=0.38, metal=0.0),
     "eye":       dict(color="eye", rough=0.35, metal=0.0),
-    "trouser":   dict(color="xuan_black", rough=0.86, metal=0.0, sheen=0.25),
+    "trouser":   dict(color="xuan_black", rough=0.90, metal=0.0, sheen=0.08),
     "backdrop":  dict(color="black_wool", rough=0.95, metal=0.0),
     "mannequin": dict(color="mannequin", rough=0.52, metal=0.0),
     "imperial_red": dict(color="imperial_red", rough=0.60, metal=0.0),
@@ -105,10 +105,10 @@ HEAD = [
     (1.700, 0.086, 0.101, 0.001),
     (1.730, 0.088, 0.105, 0.000),
     (1.765, 0.088, 0.105, 0.000),
-    (1.800, 0.083, 0.098, -0.002),
-    (1.832, 0.070, 0.083, -0.004),
-    (1.855, 0.046, 0.057, -0.004),
-    (1.863, 0.018, 0.024, -0.004),
+    (1.800, 0.080, 0.094, -0.002),
+    (1.818, 0.066, 0.078, -0.003),
+    (1.828, 0.046, 0.055, -0.004),
+    (1.833, 0.020, 0.026, -0.004),
 ]
 
 # ------------------------------------------------------------------ 大氅（外层）
@@ -136,16 +136,16 @@ COAT_PROFILE = [
     (1.280, 0.210, 0.145),
     (1.160, 0.195, 0.135),
     (1.075, 0.188, 0.128),   # 收腰（腰带处）
-    (0.980, 0.192, 0.133),
-    (0.860, 0.198, 0.140),
-    (0.720, 0.205, 0.148),
-    (0.580, 0.212, 0.155),
-    (0.500, 0.216, 0.158),   # 及膝直筒，略窄于肩
+    (0.980, 0.202, 0.138),
+    (0.860, 0.208, 0.145),
+    (0.720, 0.214, 0.152),
+    (0.580, 0.220, 0.158),
+    (0.500, 0.222, 0.162),   # 及膝直筒，略窄于肩
 ]
 
 # 袖（肩点 → 肘 → 腕），左袖屈肘按剑，右袖垂放
 ARMS = {
-    "left":  dict(path=[(0.160, 0.004, 1.532), (0.246, 0.030, 1.175), (0.260, 0.096, 1.032)],
+    "left":  dict(path=[(0.160, 0.004, 1.532), (0.246, 0.030, 1.175), (0.260, 0.086, 1.032)],
                   radii=[0.070, 0.053, 0.045]),
     "right": dict(path=[(-0.160, 0.004, 1.532), (-0.254, 0.020, 1.140), (-0.270, 0.045, 0.858)],
                   radii=[0.070, 0.051, 0.043]),
@@ -156,21 +156,21 @@ CAP = dict(
     band_bottom=1.750,
     band_top=1.788,
     band_a=0.096, band_b=0.108,       # 帽墙椭圆半轴（人偶头 0.088/0.105）
-    crown_top=1.852,                  # 现代大檐帽：低冠、微扩口
-    crown_a=0.114, crown_b=0.126,
+    crown_top=1.842,                  # 现代大檐帽：低冠、微扩口
+    crown_a=0.118, crown_b=0.130,
     visor_out=0.064,                  # 帽檐短而窄
     visor_drop=0.030,
     visor_t=0.005,
-    cord_z=1.761,                     # 绷紧的一道金辫（不是垂绳）
+    cord_z=1.766,                     # 绷紧的一道金辫（不是垂绳）
     bar_top=1.754,                    # 帽箍（帝国红）
-    badge_z=1.775,
+    badge_z=1.778,
 )
 
 # ------------------------------------------------------------------ 肩章（帅官）
 BOARD = dict(
     length=0.162, width=0.062, thick=0.013,
     y_in=-0.078, y_out=0.088,
-    x=0.202, z=1.532, tilt_deg=17.0,   # 外低内高
+    x=0.202, z=1.524, tilt_deg=11.0,   # 外低内高
     crown_r=0.0172,                    # 麦穗环半径
     star_r=0.0150,                     # 大帅星半径
 )
@@ -210,9 +210,9 @@ BREAST_STAR = dict(x=0.092, z=1.258, r=0.048)
 POCKET = dict(z=0.900, x=0.150, w=0.112, h=0.016, tilt_deg=16.0)
 
 SABER = dict(
-    top=(0.262, 0.086, 0.995),   # 鞘口（左胯前，贴左手指节）
-    length=0.760,
-    tilt_x_deg=-12.0,            # 刀尖向后
+    top=(0.255, 0.060, 0.990),   # 鞘口（左胯侧，贴左手指节）
+    length=0.730,
+    tilt_x_deg=-8.0,             # 刀尖向后
     tilt_y_deg=4.0,              # 刀尖略外
     blade_w=0.037, blade_t=0.017,
     guard_w=0.115, grip_l=0.095,
@@ -236,7 +236,7 @@ BOOTS = dict(
 )
 TROUSER = dict(
     top=0.980, knee_z=0.520,
-    top_r=(0.112, 0.118), knee_r=(0.075, 0.082),
+    top_r=(0.092, 0.098), knee_r=(0.074, 0.080),
     stripe_w=0.010, stripe_gap=0.016,
 )
 

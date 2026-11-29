@@ -27,8 +27,10 @@ STAR_R = 18.0
 RING_R = 21.4
 BAR_DX, BAR_W, BAR_H = 8.45, 2.8, 0.45
 EMBLEM_Z = 0.0        # 板心在原点：板 z ∈ [-55, +55]
+EMBLEM_Y = -0.55      # 帅星离板面（mm）：杠顶约 -0.44，星贴其上
+WREATH_Y = -0.09      # 麦穗环平铺在板面上（刺绣贴片），不与抬起的杠抢层
 
-GRAIN_L, GRAIN_W, GRAIN_DR = 24 * PX, 9.0 * PX, 3.2 * PX
+GRAIN_L, GRAIN_W, GRAIN_DR = 26 * PX, 8.4 * PX, 4.6 * PX
 GOLD = (0.830, 0.575, 0.150, 1.0)
 SILV = (0.700, 0.735, 0.775, 1.0)
 
@@ -102,9 +104,9 @@ def build_backdrop():
     emi = nt.nodes.new("ShaderNodeEmission")
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].position = 0.0
-    ramp.color_ramp.elements[0].color = (0.004, 0.004, 0.004, 1)
+    ramp.color_ramp.elements[0].color = (0.0020, 0.0020, 0.0022, 1)
     ramp.color_ramp.elements[1].position = 1.0
-    ramp.color_ramp.elements[1].color = (0.045, 0.040, 0.034, 1)
+    ramp.color_ramp.elements[1].color = (0.017, 0.0155, 0.013, 1)
     grad = nt.nodes.new("ShaderNodeTexGradient")
     grad.gradient_type = "SPHERICAL"
     mp = nt.nodes.new("ShaderNodeMapping")
@@ -220,7 +222,7 @@ def mat_silver():
 
 
 def mat_star():
-    return _base_mat("gold_star", (0.880, 0.620, 0.165, 1), 1.0, 0.13, aniso=0.9,
+    return _base_mat("gold_star", GOLD, 1.0, 0.18, aniso=0.9,
                      weave=("warp", 7000.0, 0.0), weave_strength=0.10,
                      tex_scale=1800.0)
 
@@ -286,7 +288,7 @@ def prism(name, pts, t_mm, y0_mm, mat, bevel_mm=0.2):
     return ob
 
 
-def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=10):
+def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=10, flat=1.0):
     """三股搓绳：沿折线路径绕出 3 条螺旋，用作竖杠与滚条。"""
     # 弧长
     cum = [0.0]
@@ -322,7 +324,7 @@ def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=1
             ang = 2 * math.pi * turns * (s_ / total) + phase
             ox = radius * (math.cos(ang) * nx)
             oz = radius * (math.cos(ang) * nz)
-            oy = radius * math.sin(ang)
+            oy = radius * math.sin(ang) * flat
             sp.points[j].co = ((px + ox) * MM, (y + oy) * MM, (pz + oz) * MM, 1)
     ob = bpy.data.objects.new(name, cu)
     ob.data.materials.append(mat)
@@ -390,7 +392,7 @@ def grain_base(mat):
     return ob
 
 
-def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band"):
+def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band", y0=None):
     """麦穗带：沿弧的实体带（椭圆截面），两端收细。国徽那种"整条"就靠它。"""
     span = a1 - a0
     N, K = 320, 14
@@ -407,9 +409,9 @@ def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band"):
         ring = []
         for k in range(K):
             ang = 2 * math.pi * k / K
-            mod = 1.0 + (0.16 * tooth if math.sin(ang) > 0 else 0.09 * tooth)
+            mod = 1.0 + (0.10 * tooth if math.sin(ang) > 0 else 0.06 * tooth)
             rr = R + math.sin(ang) * hw * mod
-            yy = -math.cos(ang) * thick * 0.5 - 0.25
+            yy = -math.cos(ang) * thick * 0.5 + (EMBLEM_Y if y0 is None else y0)
             ring.append(bm.verts.new((rr * MM * math.sin(a) , yy * MM, rr * MM * math.cos(a))))
         rings.append(ring)
     for i in range(N):
@@ -434,10 +436,10 @@ def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band"):
 
 
 def make_wheat(a0, a1, mats, cross=False):
-    wheat_band(a0, a1, RING_R, 0.95, 0.70, mats["gold"])
+    wheat_band(a0, a1, RING_R, 1.45, 0.34, mats["gold"], y0=WREATH_Y)
     span = a1 - a0
     half = abs(span) / 2.0
-    n = max(12, int(abs(span) / 5.6))
+    n = max(14, int(abs(span) / 5.4))
     step = span / n
     base = grain_base(mats["gold"])
     base.location = (0, 0, -0.5)          # 模板藏到板后
@@ -446,7 +448,7 @@ def make_wheat(a0, a1, mats, cross=False):
         ar = math.radians(a)
         return (rad * math.sin(ar), rad * math.cos(ar))
 
-    for i in range(n + 1):
+    for i in range(n + 1):    # 麦粒浮雕（平贴）
         a = a0 + step * i
         dth = abs(((a - 180.0 + 180.0) % 360.0) - 180.0)
         t_ear = min(dth / half, 1.0)
@@ -460,7 +462,7 @@ def make_wheat(a0, a1, mats, cross=False):
         for row in (0, 1):
             if t_ear > 0.90 and row == 1:
                 continue
-            ang = math.atan2(tz, tx) + math.radians(40.0) * (1 if row == 0 else -1)
+            ang = math.atan2(tz, tx) + math.radians(38.0) * (1 if row == 0 else -1)
             dr = GRAIN_DR if row == 0 else -GRAIN_DR
             x, z = pos(a, RING_R + dr)
             g = base.copy()
@@ -471,9 +473,9 @@ def make_wheat(a0, a1, mats, cross=False):
             g.rotation_mode = "XYZ"
             g.rotation_euler = (0.0, math.atan2(-dz, dx), 0.0)
             s = max(0.26, taper)
-            g.scale = (s, s * 0.55, s)
+            g.scale = (s, s * 0.35, s)
             g.scale = (s, s, s)
-            g.location = (x * MM, -0.00055, (z + EMBLEM_Z) * MM)
+            g.location = (x * MM, (WREATH_Y - 0.10) * MM, (z + EMBLEM_Z) * MM)
             # 轻微随机
     bpy.data.objects.remove(base, do_unlink=True)
 
@@ -486,7 +488,7 @@ def make_wheat(a0, a1, mats, cross=False):
     for i in range(n + 1):
         a = a0 + step * i
         x, z = pos(a, RING_R)
-        sp.points[i].co = (x * MM, -0.0005, (z + EMBLEM_Z) * MM, 1)
+        sp.points[i].co = (x * MM, (WREATH_Y - 0.12) * MM, (z + EMBLEM_Z) * MM, 1)
     ob = bpy.data.objects.new("rachis", cu)
     ob.data.materials.append(mats["gold"])
     bpy.context.collection.objects.link(ob)
@@ -500,15 +502,15 @@ def make_wheat(a0, a1, mats, cross=False):
         tx, tz = math.cos(ar) * sgn, -math.sin(ar) * sgn
         ox, oz = math.sin(ar), math.cos(ar)
         bx, bz = pos(end_a, RING_R)
-        for k in (-1.6, -0.5, 0.6, 1.7):
+        for k in (-1.0, 0.0, 1.0):
             ang = math.atan2(tz, tx) + math.radians(5.0 * k)
             vx, vz = math.cos(ang) + ox * 0.26, math.sin(ang) + oz * 0.26
             nn = math.hypot(vx, vz) or 1
-            ln = (14.0 + 5.0 * abs(k)) * PX
+            ln = (7.0 + 3.0 * abs(k)) * PX
             sp = cu2.splines.new("POLY")
             sp.points.add(1)
-            sp.points[0].co = (bx * MM, -0.0005, (bz + EMBLEM_Z) * MM, 1)
-            sp.points[1].co = ((bx + vx / nn * ln) * MM, -0.0005,
+            sp.points[0].co = (bx * MM, (WREATH_Y - 0.12) * MM, (bz + EMBLEM_Z) * MM, 1)
+            sp.points[1].co = ((bx + vx / nn * ln) * MM, (WREATH_Y - 0.12) * MM,
                                (bz + vz / nn * ln + EMBLEM_Z) * MM, 1)
     ob2 = bpy.data.objects.new("awns", cu2)
     ob2.data.materials.append(mats["gold"])
@@ -523,8 +525,8 @@ def make_wheat(a0, a1, mats, cross=False):
             x1, z1 = pos(180.0 - 8.0 * k, RING_R * 1.06)
             sp = cu3.splines.new("POLY")
             sp.points.add(1)
-            sp.points[0].co = (x0 * MM, -0.0005, (z0 + EMBLEM_Z) * MM, 1)
-            sp.points[1].co = (x1 * MM, -0.0005, (z1 + EMBLEM_Z) * MM, 1)
+            sp.points[0].co = (x0 * MM, (WREATH_Y - 0.05) * MM, (z0 + EMBLEM_Z) * MM, 1)
+            sp.points[1].co = (x1 * MM, (WREATH_Y - 0.05) * MM, (z1 + EMBLEM_Z) * MM, 1)
         ob3 = bpy.data.objects.new("cross", cu3)
         ob3.data.materials.append(mats["gold"])
         bpy.context.collection.objects.link(ob3)
@@ -535,17 +537,17 @@ def build_rank(rank, mats, offset_x):
     before = set(bpy.data.objects.keys())
     make_board(mats["satin"])
     rope("piping", rounded_rect_pts(BOARD_W, BOARD_H, BOARD_R, 14) + [rounded_rect_pts(BOARD_W, BOARD_H, BOARD_R, 14)[0]],
-         0.50, 0.38, 4.4, mats[rank["border"]], y=-0.30, per_turn=8)
+         0.55, 0.38, 4.2, mats[rank["border"]], y=-0.46, per_turn=8, flat=0.60)
     poly_curve("inner_line", rounded_rect_pts(BOARD_W - 2.4, BOARD_H - 2.4, BOARD_R - 1.2, 12),
                depth=0.14 * MM, mat=mats[rank["border"]], y=-0.0003)
     for k, which in enumerate(rank["bars"]):
         bx = (k - 1) * BAR_DX
-        rope(f"bar{k}", [(bx, -48.0), (bx, 48.0)], 0.80, 0.66, 3.8, mats[which],
+        rope(f"bar{k}", [(bx, -48.0), (bx, 48.0)], 0.86, 0.50, 3.3, mats[which], flat=0.16,
              y=-0.30, per_turn=9)
         # 曲线转网格后原点在世界原点，这里直接平移
-    st = faceted_star(STAR_R, 3.0)
+    st = faceted_star(STAR_R, 4.2)
     st.data.materials.append(mats["star"])
-    st.location = (0, 0, EMBLEM_Z * MM)
+    st.location = (0, EMBLEM_Y * MM, EMBLEM_Z * MM)
     if rank["wreath"]:
         make_wheat(rank["wreath"][0], rank["wreath"][1], mats,
                    cross=(rank["key"] == "元帅"))

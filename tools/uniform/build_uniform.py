@@ -338,34 +338,32 @@ def build_mannequin():
 def build_legs():
     for sx, tag in ((1, "L"), (-1, "R")):
         x = sx * D.FIG["hip_half"]
-        # 马裤：胯 → 膝（下摆以下可见）
-        prof = [(0.520, D.TROUSER["knee_r"][0], D.TROUSER["knee_r"][1]),
-                (0.620, 0.083, 0.090),
-                (0.760, 0.097, 0.102),
-                (0.900, 0.108, 0.114),
-                (0.980, D.TROUSER["top_r"][0], D.TROUSER["top_r"][1])]
-        loft("马裤·" + tag, [(z, a, b) for z, a, b in prof], "trouser", "legs",
-             n=32, exp=2.2, cap0=False, cap1=False, cx=x)
-        for k in range(D.RANK["trouser_stripes"]):
-            dy = (k - (D.RANK["trouser_stripes"] - 1) / 2) * D.TROUSER["stripe_gap"]
-            pts = []
-            for z in (0.525, 0.60, 0.70, 0.80, 0.90, 0.975):
-                a = 0.075 + (0.112 - 0.075) * max(0.0, (z - 0.52) / 0.46)
-                pts.append((sx * (a + 0.002), dy, z))
-            tube("裤线·" + tag + str(k), pts, 0.0028, "lining", "legs", n=8)
+        # 马裤：胯 → 膝（腿心由胯 0.108 渐变到膝 0.125，收进大衣里）
+        rings = []
+        for z, a_, b_ in [(0.520, 0.074, 0.080), (0.620, 0.079, 0.085),
+                          (0.760, 0.086, 0.092), (0.900, 0.090, 0.096),
+                          (0.980, 0.092, 0.098)]:
+            cx = sx * (0.108 + (0.125 - 0.108) * (0.980 - z) / 0.460)
+            rings.append(_ring(z, a_, b_, 32, 2.2, cx=cx))
+        _loft_rings("马裤·" + tag, rings, "trouser", "legs", False, False, True)
         # 靴筒
         b = D.BOOTS
-        prof = [(b["shaft_bottom"], 0.050, 0.058),
-                (0.180, 0.053, 0.061),
-                (0.300, 0.060, 0.068),
-                (0.420, 0.066, 0.074),
-                (b["shaft_top"], 0.070, 0.078)]
+        prof = [(b["shaft_bottom"], 0.049, 0.056),
+                (0.160, 0.054, 0.062),
+                (0.280, 0.066, 0.074),
+                (0.380, 0.074, 0.082),
+                (0.450, 0.072, 0.080),
+                (b["shaft_top"], 0.068, 0.076)]
         loft("靴筒·" + tag, [(z, a, b_) for z, a, b_ in prof], "patent", "boots",
              n=32, exp=2.2, cap0=False, cap1=True, cx=x)
         # 靴口翻边
         band("靴口·" + tag, b["shaft_top"] - b["cuff_h"], b["shaft_top"] + 0.004,
              0.074, 0.082, 0.072, 0.080, 0.005, "patent", "boots", n=32, exp=2.2,
              cx=x)
+        # 靴筒前缝
+        seam = [(x, -0.078, 0.470), (x, -0.072, 0.360),
+                (x, -0.062, 0.240), (x, -0.056, 0.130)]
+        tube("靴缝·" + tag, seam, 0.0022, "silk", "boots", n=5)
         # 脚掌（沿 Y 放样，绕踝关节旋转）
         pivot = Vector((x, 0.0, 0.10))
         Rz = Matrix.Rotation(sx * math.radians(8), 4, "Z")
@@ -461,10 +459,10 @@ def build_coat():
     for sx in (1, -1):
         cyl(f"半腰带·扣{'L' if sx>0 else 'R'}", (sx * 0.085, bb + 0.014, 1.120),
             0.011, 0.008, "gold", "coat", axis="Y", n=20)
-    # 垫肩（藏在大氅肩面内侧，只把肩线托圆，不外凸）
+    # 腋下补块
     for sx in (1, -1):
-        sphere("大氅·垫肩" + ("L" if sx > 0 else "R"),
-               (sx * 0.186, 0.004, 1.500), (0.074, 0.078, 0.036),
+        sphere("大氅·腋下" + ("L" if sx > 0 else "R"),
+               (sx * 0.186, 0.006, 1.470), (0.062, 0.064, 0.062),
                "coat", "sleeves")
     # 袖
     for tag in ("left", "right"):
@@ -545,9 +543,9 @@ def build_cap():
         return pts
 
     rings = [crown_ring(C["band_top"], C["band_a"], C["band_b"], 0.0, 0.0),
-             crown_ring(1.806, 0.102, 0.114, -0.002, 0.004),
-             crown_ring(1.828, 0.108, 0.120, -0.004, 0.006),
-             crown_ring(1.844, 0.112, 0.124, -0.005, 0.008),
+             crown_ring(1.802, 0.102, 0.114, -0.002, 0.004),
+             crown_ring(1.820, 0.108, 0.120, -0.004, 0.006),
+             crown_ring(1.834, 0.112, 0.124, -0.005, 0.008),
              crown_ring(C["crown_top"], 0.110, 0.122, -0.005, 0.008)]
     _loft_rings("帽·顶", rings, "coat", "cap", False, True, True,
                 None, (0, -0.008, C["crown_top"] + 0.006))
@@ -577,7 +575,7 @@ def build_cap():
         faces.append((i, 2 * m + i, 2 * m + i + 1, i + 1))         # 内缘
     faces.append((0, m, 3 * m, 2 * m))
     faces.append((n, 2 * m + n, 3 * m + n, m + n))
-    _obj("帽·檐", verts, faces, "patent", "cap", True)
+    _obj("帽·檐", verts, faces, "leather", "cap", True)
     # 帽檐金线
     pts = [(x, y, C["band_bottom"] - C["visor_drop"] + 0.001)
            for x, y, _ in outer]
@@ -640,61 +638,33 @@ def build_boards():
             faces.append((c0, j, i))
             faces.append((c1, (len(rings) - 1) * n + i, (len(rings) - 1) * n + j))
         _obj("肩章·基" + tag, verts, faces, "coat", "boards", True)
-        # 肩襻：从领口方向压到板上，遮住板与肩面之间的缝
-        p1 = M_ @ Vector((0, B["y_in"] - 0.030, 0.002))
-        p2 = M_ @ Vector((0, B["y_in"] + 0.010, 0.004))
-        tube("肩章·肩襻" + tag, [p1[:], p2[:]], 0.024, "coat", "boards", n=12)
-        # 金边（沿板缘一圈，解决黑底黑看不到轮廓）
-        rim = []
-        for yy, hw in ((B["y_in"], 0.022), (B["y_in"] + 0.012, 0.030),
-                       (B["y_out"] - 0.012, 0.030), (B["y_out"], 0.021)):
-            for xx in (-hw, hw):
-                rim.append((M_ @ Vector((xx, yy, 0.0062)))[:])
-        path = [rim[0], rim[2], rim[4], rim[6], rim[7], rim[5], rim[3], rim[1], rim[0]]
-        tube("肩章·金缘" + tag, path, 0.0022, "gold", "boards", n=6)
-        # 金边（略大一圈，垫低一点）
-        scale = 1.10
-        prof2 = [(B["y_in"] - 0.002, 0.022 * scale, 0.004),
-                 (B["y_in"] + 0.012, 0.030 * scale, 0.0045),
-                 (B["y_out"] - 0.012, 0.030 * scale, 0.0045),
-                 (B["y_out"] + 0.002, 0.021 * scale, 0.004)]
-        rings2 = []
-        for y, a, b in prof2:
-            rings2.append([(a * math.cos(2 * math.pi * i / 24),
-                            y, -0.004 + b * math.sin(2 * math.pi * i / 24))
-                           for i in range(24)])
-        verts2 = []
-        for r in rings2:
-            verts2.extend([(M_ @ Vector(v))[:] for v in r])
-        faces2 = []
-        for k in range(len(rings2) - 1):
-            for i in range(n):
-                j = (i + 1) % n
-                faces2.append((k * n + i, k * n + j, (k + 1) * n + j, (k + 1) * n + i))
-        _obj("肩章·金边" + tag, verts2, faces2, "gold", "boards", True)
+        # 金边：沿板缘一圈（真环，不是斜线）
+        outline = [(-0.022, B["y_in"]), (-0.030, B["y_in"] + 0.012),
+                   (-0.030, B["y_out"] - 0.012), (-0.021, B["y_out"]),
+                   (0.021, B["y_out"]), (0.030, B["y_out"] - 0.012),
+                   (0.030, B["y_in"] + 0.012), (0.022, B["y_in"]),
+                   (-0.022, B["y_in"])]
+        rim = [(M_ @ Vector((xx, yy, 0.0062)))[:] for xx, yy in outline]
+        tube("肩章·金缘" + tag, rim, 0.0020, "gold", "boards", n=6)
         # 三道金杠（横过板宽）
         for k in range(D.RANK["bars"]):
-            y = 0.006 + k * 0.020
-            p0 = M_ @ Vector((0, y, 0.0072))
-            box(f"肩章·杠{tag}{k}", (p0.x, p0.y, p0.z), (0.058, 0.007, 0.0045),
-                "gold", "boards", bevel=0.001)
-        # 大帅星 + 麦穗环（缺口朝领口）
-        pc = M_ @ Vector((0, 0.064, 0.0088))
-        star(f"肩章·帅星{tag}", pc[:], D.BOARD["star_r"], "gold",
+            ob = box(f"肩章·杠{tag}{k}", (0, 0, 0), (0.058, 0.007, 0.0045),
+                     "gold", "boards", bevel=0.001)
+            ob.matrix_world = M_ @ Matrix.Translation((0, 0.006 + k * 0.020, 0.0072))
+        # 大帅星 + 麦穗环（局部坐标，随板倾斜）
+        star(f"肩章·帅星{tag}", (0, 0.064, 0.0088), D.BOARD["star_r"], "gold",
              "boards", normal="Z", depth=0.005, matrix=M_)
-        # 麦穗环
         a0, a1 = D.RANK["wreath"]
         R = D.BOARD["crown_r"]
         pts = []
         for i in range(49):
             t = math.radians(a0 + (a1 - a0) * i / 48)
-            local = Vector((R * math.cos(t), R * math.sin(t), 0.0068))
-            pts.append((M_ @ local)[:])
+            pts.append((M_ @ Vector((R * math.cos(t), R * math.sin(t), 0.0072)))[:])
         tube(f"肩章·麦穗{tag}", pts, 0.0020, "gold", "boards", n=6)
         # 内端扣
-        pc2 = M_ @ Vector((0, B["y_in"] + 0.010, 0.008))
-        cyl(f"肩章·扣{tag}", (pc2.x, pc2.y, pc2.z), 0.007, 0.006, "gold",
-            "boards", axis="Z", n=16)
+        ob = cyl(f"肩章·扣{tag}", (0, 0, 0), 0.007, 0.006, "gold",
+                 "boards", axis="Z", n=16)
+        ob.matrix_world = M_ @ Matrix.Translation((0, B["y_in"] + 0.010, 0.009))
 
 
 # ------------------------------------------------------------------ 绶带
@@ -866,9 +836,9 @@ def build_saber():
                  "gold", "saber", plane="XZ", n_arc=20, n_tube=5)
         ob.matrix_world = Mx
     # 腰带吊带
-    box("佩剑·吊带A", (0.298, 0.030, 1.020), (0.012, 0.050, 0.006),
+    box("佩剑·吊带A", (0.262, 0.030, 1.020), (0.012, 0.050, 0.006),
         "leather", "saber", bevel=0.002)
-    box("佩剑·吊带B", (0.292, 0.070, 0.980), (0.012, 0.006, 0.060),
+    box("佩剑·吊带B", (0.258, 0.070, 0.980), (0.012, 0.006, 0.060),
         "leather", "saber", bevel=0.002)
 
 
@@ -933,12 +903,13 @@ def add_light(name, loc, target, energy, size, color, shape="SQUARE"):
 
 
 def build_lights():
-    add_light("主光", (-1.2, -3.0, 2.7), (0, 0, 1.12), 120, 3.0, (1.0, 0.96, 0.91))
-    add_light("左补", (2.6, -2.2, 1.5), (0, 0, 1.05), 34, 3.0, (0.90, 0.94, 1.0))
-    add_light("右补", (-2.6, -2.2, 1.5), (0, 0, 1.05), 28, 3.0, (1.0, 0.95, 0.92))
-    add_light("顶光", (0, -0.6, 3.6), (0, 0, 1.35), 30, 1.6, (1.0, 0.97, 0.94))
-    add_light("侧逆", (1.9, 2.6, 2.2), (0, 0, 1.25), 85, 2.0, (0.82, 0.88, 1.0))
-    add_light("红逆", (-2.2, 2.4, 1.4), (0, 0, 1.05), 45, 1.4, (1.0, 0.16, 0.20))
+    # 正面大面积柔光为主：手臂不再在衣身上打出“方板”硬影
+    add_light("主光", (0.0, -4.2, 2.2), (0, 0, 1.10), 70, 4.0, (1.0, 0.96, 0.91))
+    add_light("左补", (3.0, -2.6, 1.6), (0, 0, 1.05), 20, 3.0, (0.90, 0.94, 1.0))
+    add_light("右补", (-3.0, -2.6, 1.6), (0, 0, 1.05), 18, 3.0, (1.0, 0.95, 0.92))
+    add_light("顶光", (0, -0.8, 3.8), (0, 0, 1.35), 22, 1.8, (1.0, 0.97, 0.94))
+    add_light("侧逆", (2.0, 2.8, 2.2), (0, 0, 1.25), 70, 2.0, (0.82, 0.88, 1.0))
+    add_light("红逆", (-2.3, 2.5, 1.4), (0, 0, 1.05), 36, 1.4, (1.0, 0.16, 0.20))
 
 
 def look_at(ob, target):
@@ -983,7 +954,7 @@ def setup_render():
     sc.render.image_settings.quality = 92
     sc.view_settings.view_transform = "AgX"
     sc.view_settings.look = "AgX - Medium High Contrast"
-    sc.view_settings.exposure = 0.2
+    sc.view_settings.exposure = 0.15
     return cam
 
 
