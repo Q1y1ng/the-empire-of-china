@@ -57,19 +57,19 @@ F_MONO = "C:/Windows/Fonts/Deng.ttf"
 
 RANKS = [
     dict(name="准帅", order="三品", duty="军区司令 · 军种副司令 · 军种参谋长",
-         bars=("silver", "silver", "silver"), border="silver", wreath=None,
+         bars=("silver", "silver", "silver"), border="silver", wreath=None, cross=False,
          note="三道银杠　｜　素面　｜　麦穗 0%",
          note2="银丝平绣，杠面平过；星自成一枚，环外留空"),
     dict(name="中帅", order="二品", duty="军委副主席 · 军种司令 · 总政治部主任",
          bars=("silver", "gold", "silver"), border="gold",
-         wreath=(108.0, 252.0),
+         wreath=(108.0, 252.0), cross=False,
          note="银 · 金 · 银　｜　麦穗 40%",
          note2="中杠金丝起凸半针；穗自下方环抱，上口敞开"),
     dict(name="元帅", order="一品", duty="军委主席 · 军委常务副主席",
          bars=("gold", "gold", "gold"), border="gold",
-         wreath=(9.0, 351.0),
-         note="三道金杠　｜　麦穗 340°",
-         note2="金丝双股缠杠；穗过顶近合，口在正上"),
+         wreath=(58.0, 302.0), cross=True,
+         note="三道金杠　｜　麦穗 244°",
+         note2="金丝双股缠杠；两茎自下方交成叉，上口开 116°"),
 ]
 
 
@@ -211,7 +211,8 @@ def build_board(idx, rank, rng):
     # ---- 麦穗 -------------------------------------------------------
     if rank["wreath"]:
         wreath = make_wreath(px(RING_R), rank["wreath"][0], rank["wreath"][1],
-                             GOLD, np.random.default_rng(300 + idx))
+                             GOLD, np.random.default_rng(300 + idx),
+                             cross=rank.get("cross", False))
         wpos = (scx - wreath.size[0] // 2, scy - wreath.size[1] // 2)
         canvas = put(canvas, drop_shadow(wreath, px(5), (px(2), px(3)), 0.45), wpos)
         canvas = put(canvas, wreath, wpos)
@@ -389,7 +390,7 @@ def grain_sprite(pal, rng, length, width):
     return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
 
 
-def make_wreath(R, a0, a1, pal, rng):
+def make_wreath(R, a0, a1, pal, rng, cross=False):
     """麦穗环：一股穗轴 + 两列交错麦粒（外列外张、内列内收）+ 细芒。"""
     pad = int(R * 0.52)
     size = int(2 * (R + pad))
@@ -423,8 +424,8 @@ def make_wreath(R, a0, a1, pal, rng):
             sgn = -1.0 if (a % 360.0) < 180.0 else 1.0
             base = math.atan2(sgn * math.sin(ar), sgn * math.cos(ar))
             outw = (math.sin(ar), -math.cos(ar))
-            cross = math.cos(base) * outw[1] - math.sin(base) * outw[0]
-            osign = 1.0 if cross > 0 else -1.0
+            crs = math.cos(base) * outw[1] - math.sin(base) * outw[0]
+            osign = 1.0 if crs > 0 else -1.0
             ang = base + osign * math.radians(tilt)
             L = px(ln * taper * (1.0 + 0.04 * math.sin(i * 1.7 + row)))
             W = px(wd * (0.90 + 0.10 * taper))
@@ -445,6 +446,16 @@ def make_wreath(R, a0, a1, pal, rng):
             ex, ey = tipx + math.cos(a2) * ln2, tipy + math.sin(a2) * ln2
             d.line([(tipx, tipy), (ex, ey)], fill=awn_col, width=1)
 
+    # 两茎下交成叉（草图里的 X）
+    if cross:
+        cxr, cyr = at(180.0, R * 1.17)
+        for k in (-1, 1):
+            p_in = at(180.0 + 11.0 * k, R * 1.02)
+            p_out = at(180.0 - 11.0 * k, R * 1.32)
+            d.line([p_in, p_out], fill=gold_line, width=max(1, px(1.8)))
+            d.line([p_in, p_out], fill=tuple(int(c) for c in pal["mid"]) + (255,),
+                   width=1)
+
     # 穗尖三芒
     for end_a, sgn in ((a0, 1), (a1, -1)):
         ar = math.radians(end_a)
@@ -455,8 +466,8 @@ def make_wreath(R, a0, a1, pal, rng):
             ang = math.atan2(tan[1], tan[0]) + math.radians(12 * k)
             vx, vy = math.cos(ang) + outw[0] * 0.38, math.sin(ang) + outw[1] * 0.38
             nn = math.hypot(vx, vy) or 1
-            d.line([(bx, by), (bx + vx / nn * px(17), by + vy / nn * px(17))],
-                   fill=awn_col, width=1)
+            d.line([(bx, by), (bx + vx / nn * px(13), by + vy / nn * px(13))],
+                   fill=tuple(int(c) for c in pal["light"]) + (135,), width=1)
     return img
 
 
