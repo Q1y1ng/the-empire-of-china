@@ -40,6 +40,8 @@
 | `tools/build_baike.py` | 帝国百科静态站生成器（读 `docs/baike/src/*.md`，出 249 页词条＋首页＋检索索引，严格校验交叉链接） |
 | `docs/baike/src/` | 词条源文件（Markdown＋前置信息，正文用 `[[词条名]]` 写交叉链接） |
 | `tools/verify_military_orbat.py` 等 | 分卷交叉校验（军事编制、高教联盟等，定稿判据） |
+| `tools/insignia/render_zhanshang.py` | 帅官三等肩章配色草图渲染器（PIL 程序化：玄黑缎地／金银丝竖杠／大帅星／麦穗环，弧长与配色可参数化，供建模转 3D 用） |
+| `docs/assets/军衔肩章(2026)·帅官三等·配色草图.png` | 帅官三等肩章配色草图（准帅／中帅／元帅，黑底＋金丝银丝，2026-11-29 第一稿） |
 
 ## 写作规范（硬规则·后来 agent 必读）
 
