@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2200" height="1320" viewBox="0 0 2200 1320" role="img" aria-label="中华帝国中央国家机构树（2026）">
+<title>中华帝国中央国家机构树（2026）</title>
+<desc>皇帝 → 中央政治委员会 → 政治局／议会／国务院／军委／监督司法｜据《总设定·第六编》《帝国主数据表》G-01～G-07《附录一》</desc>
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#8a9099"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="2200" height="1320" fill="#ffffff"/>
+<text x="60" y="64" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="700" fill="#1f2328">中华帝国中央国家机构树（2026）</text>
+<text x="60" y="96" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="400" fill="#5b6169">皇帝 → 中央政治委员会 → 政治局／议会／国务院／军委／监督司法｜据《总设定·第六编》《帝国主数据表》G-01～G-07《附录一》</text>
+<rect x="60" y="112" width="96" height="4" rx="2" fill="#8c2f2f"/>
+<rect x="910" y="128" width="380" height="56" rx="6" fill="#2f3439" stroke="#2f3439" stroke-width="1.5"/>
+<text x="1100.0" y="151.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">皇帝</text>
+<text x="1100.0" y="180.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#e6e8ea" text-anchor="middle">国家最高政治领导人</text>
+<polyline points="1100.0,184.0 1100.0,204.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="860" y="204" width="480" height="58" rx="6" fill="#f6ecea" stroke="#8c2f2f" stroke-width="2.0"/>
+<text x="1100.0" y="227.5" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">中央政治委员会（79 人）</text>
+<text x="1100.0" y="251.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇帝任主席；三品以上主官全体会议</text>
+<polyline points="1100.0,262.0 1100.0,274.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100.0,274.0 260.0,274.0 260.0,286.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100.0,274.0 650.0,274.0 650.0,286.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1140.0,274.0 1140.0,286.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100.0,274.0 1615.0,274.0 1615.0,286.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1100.0,274.0 1980.0,274.0 1980.0,286.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="80" y="286" width="360" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
+<text x="260.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">中央政治局</text>
+<text x="260.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">27 人（9 常委＋18 委员）</text>
+<rect x="470" y="286" width="360" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
+<text x="650.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">国家议会</text>
+<text x="650.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">720 席（第九届）</text>
+<rect x="860" y="286" width="560" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
+<text x="1140.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">国务院</text>
+<text x="1140.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">22 个组成部门（20 部＋2 委）</text>
+<rect x="1450" y="286" width="330" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
+<text x="1615.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">中央军事委员会</text>
+<text x="1615.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇帝兼主席</text>
+<rect x="1810" y="286" width="340" height="64" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="2.0"/>
+<text x="1980.0" y="312.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="19" font-weight="700" fill="#1f2328" text-anchor="middle">监督与司法线</text>
+<text x="1980.0" y="338.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">纪委·监委·两院·宪法法院·审计院</text>
+<polyline points="260.0,350.0 260.0,380.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="80" y="380" width="360" height="58" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="260.0" y="402.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">中央政治局常务委员会</text>
+<text x="260.0" y="426.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="middle">9 人</text>
+<polyline points="260.0,438.0 260.0,468.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="80" y="468" width="360" height="300" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="96.0" y="498.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">中央政治口机构（10 个）</text>
+<circle cx="99" cy="525" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="530.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央办公厅</text>
+<circle cx="99" cy="549" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="554.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">政治局秘书处</text>
+<circle cx="99" cy="573" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="578.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央组织委员会</text>
+<circle cx="99" cy="597" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="602.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央宣传部</text>
+<circle cx="99" cy="621" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="626.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央民族与宗教委员会</text>
+<circle cx="99" cy="645" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="650.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央政法委员会</text>
+<circle cx="99" cy="669" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="674.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央财政经济委员会</text>
+<circle cx="99" cy="693" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="698.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央外事委员会</text>
+<circle cx="99" cy="717" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="722.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央网信与人工智能委员会</text>
+<circle cx="99" cy="741" r="2.4" fill="#8a9099"/>
+<text x="110.0" y="746.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央巡视委员会</text>
+<polyline points="260.0,768.0 260.0,788.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="80" y="788" width="360" height="54" rx="6" fill="#eef0f2" stroke="#8c2f2f" stroke-width="1.5"/>
+<text x="260.0" y="818.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="700" fill="#1f2328" text-anchor="middle">中央办公厅 → 皇族委员会（三品）</text>
+<polyline points="650.0,350.0 650.0,380.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="470" y="380" width="360" height="58" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="650.0" y="402.8" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">国家议会常务委员会</text>
+<text x="650.0" y="426.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="middle">第九届 61 席</text>
+<polyline points="650.0,438.0 650.0,468.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<rect x="470" y="468" width="360" height="300" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="486.0" y="498.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">九个专门委员会</text>
+<circle cx="489" cy="525" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="530.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">财政经济委员会</text>
+<circle cx="489" cy="551" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="556.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">宪法与法律委员会</text>
+<circle cx="489" cy="577" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="582.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">监察与司法委员会</text>
+<circle cx="489" cy="603" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="608.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">科技教育文化委员会</text>
+<circle cx="489" cy="629" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="634.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">社会民生委员会</text>
+<circle cx="489" cy="655" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="660.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">外事委员会</text>
+<circle cx="489" cy="681" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="686.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">国防与安全委员会</text>
+<circle cx="489" cy="707" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="712.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">民族事务委员会</text>
+<circle cx="489" cy="733" r="2.4" fill="#8a9099"/>
+<text x="500.0" y="738.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">资源环境与基建委员会</text>
+<polyline points="1140.0,350.0 1140.0,366.0 846.0,366.0 846.0,1094.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="846.0,422.0 858.0,422.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="376" width="560" height="104" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="412.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">1. 政务行政系统</text>
+<text x="874.0" y="434.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">民政部、自然资源部</text>
+<text x="874.0" y="452.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">中央政府办公厅、国家档案局、国家公务员管理总署</text>
+<polyline points="846.0,534.0 858.0,534.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="488" width="560" height="104" rx="6" fill="#ffffff" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="524.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">2. 经济财政系统</text>
+<text x="874.0" y="546.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">财政部、国家发展改革委员会、商务部</text>
+<text x="874.0" y="564.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">税务总局、统计局、中央银行等 8 家直属机构</text>
+<polyline points="846.0,646.0 858.0,646.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="600" width="560" height="104" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="636.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">3. 社会民生系统</text>
+<text x="874.0" y="658.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">教育部、卫生健康委员会、人力资源和社会保障部</text>
+<text x="874.0" y="676.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">住房与城乡建设部、文化和旅游部、农业农村部</text>
+<polyline points="846.0,758.0 858.0,758.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="712" width="560" height="104" rx="6" fill="#ffffff" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="748.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">4. 国防军事系统</text>
+<text x="874.0" y="770.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">国防部、退役军人事务部</text>
+<text x="874.0" y="788.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">国防科技工业总局、国家军工管理总局、国家国防动员委员会</text>
+<polyline points="846.0,870.0 858.0,870.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="824" width="560" height="104" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="860.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">5. 外交国际系统</text>
+<text x="874.0" y="882.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">外交部</text>
+<text x="874.0" y="900.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">国际发展合作署、海外事务总局、移民与出入境管理局、外交人员管理局</text>
+<polyline points="846.0,982.0 858.0,982.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="936" width="560" height="104" rx="6" fill="#ffffff" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="972.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">6. 科技与基建系统</text>
+<text x="874.0" y="994.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">科学技术部、工业和信息化部、交通运输部</text>
+<text x="874.0" y="1012.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">水利部、生态环境部；铁路、航天、能源等 7 家直属机构</text>
+<polyline points="846.0,1094.0 858.0,1094.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="860" y="1048" width="560" height="104" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="874.0" y="1084.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="start">7. 政法与公共安全系统</text>
+<text x="874.0" y="1106.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#1f2328" text-anchor="start">公安部、司法部、应急管理部</text>
+<text x="874.0" y="1124.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">国家市场监督管理总局、国家消防救援总局等 6 家直属机构</text>
+<polyline points="1615.0,350.0 1615.0,366.0 1440.0,366.0 1440.0,671.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1440.0,407.0 1458.0,407.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1460" y="380" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1625.0" y="410.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">陆军八大军区</text>
+<polyline points="1440.0,473.0 1458.0,473.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1460" y="446" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1625.0" y="476.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">海军三大舰队</text>
+<polyline points="1440.0,539.0 1458.0,539.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1460" y="512" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1625.0" y="542.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">空军八军区空军</text>
+<polyline points="1440.0,605.0 1458.0,605.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1460" y="578" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1625.0" y="608.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">战略力量（火箭军）</text>
+<polyline points="1440.0,671.0 1458.0,671.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1460" y="644" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1625.0" y="674.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">中央警卫局（直属）</text>
+<polyline points="1980.0,350.0 1980.0,366.0 1800.0,366.0 1800.0,803.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1800.0,407.0 1818.0,407.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="380" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="410.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">中央纪律检查委员会</text>
+<polyline points="1800.0,473.0 1818.0,473.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="446" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="476.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">国家监察委员会</text>
+<polyline points="1800.0,539.0 1818.0,539.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="512" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="542.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">最高人民法院</text>
+<polyline points="1800.0,605.0 1818.0,605.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="578" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="608.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">最高人民检察院</text>
+<polyline points="1800.0,671.0 1818.0,671.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="644" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="674.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">帝国宪法法院</text>
+<polyline points="1800.0,737.0 1818.0,737.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="710" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="740.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">帝国审计院</text>
+<polyline points="1800.0,803.0 1818.0,803.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1820" y="776" width="330" height="54" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1985.0" y="806.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="700" fill="#1f2328" text-anchor="middle">国家安全委员会</text>
+<rect x="80" y="880" width="750" height="210" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="96.0" y="910.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">皇帝的三重宪制身份</text>
+<circle cx="103" cy="925" r="2.4" fill="#8a9099"/>
+<text x="114.0" y="930.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">中央政治委员会主席：召集并主持政治局常委会，议程由皇帝确定</text>
+<circle cx="103" cy="965" r="2.4" fill="#8a9099"/>
+<text x="114.0" y="970.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">国家议会常务委员会主席：皇权与民意机关的宪制联结</text>
+<circle cx="103" cy="1005" r="2.4" fill="#8a9099"/>
+<text x="114.0" y="1010.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">中央军委主席：国家最高统帅，军队宣誓对象为帝国</text>
+<circle cx="103" cy="1045" r="2.4" fill="#8a9099"/>
+<text x="114.0" y="1050.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">皇权冻结程序：中央政治委员会过 80% 同意可冻结或罢免皇帝</text>
+<text x="60.0" y="1250.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#8a9099" text-anchor="start">注：机构级别见《附录一·机构品级总表》——一级一品（政委会／议会／军委），二级二品（政治局、国务院、两院、纪委、监委、审计院等），三级三品（22 个组成部门、皇族委员会）。</text>
+<text x="60.0" y="1278.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#8a9099" text-anchor="start">政委会 79 人、政治局 27 人、常委会 9 人、议会 720 席、常委会 61 席、专委 9 个均为 2026.12 口径（G-01～G-07）。</text>
+</svg>

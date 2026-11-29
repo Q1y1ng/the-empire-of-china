@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1260" viewBox="0 0 1600 1260" role="img" aria-label="中华帝国皇室家系图（2026）">
+<title>中华帝国皇室家系图（2026）</title>
+<desc>十帝一系：太祖朱承乾至今上朱昭文｜据《总设定·第四编》《编年史·附三》《名录·卷四十》《人物志》</desc>
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#8a9099"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1600" height="1260" fill="#ffffff"/>
+<text x="60" y="64" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="700" fill="#1f2328">中华帝国皇室家系图（2026）</text>
+<text x="60" y="96" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="400" fill="#5b6169">十帝一系：太祖朱承乾至今上朱昭文｜据《总设定·第四编》《编年史·附三》《名录·卷四十》《人物志》</text>
+<rect x="60" y="112" width="96" height="4" rx="2" fill="#8c2f2f"/>
+<text x="1540.0" y="96.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#8a9099" text-anchor="end">庙号·姓名·年号·在位·陵名</text>
+<rect x="430" y="130" width="330" height="76" rx="6" fill="#2f3439" stroke="#2f3439" stroke-width="1.5"/>
+<text x="595.0" y="162.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">太祖 朱承乾</text>
+<text x="595.0" y="189.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#e6e8ea" text-anchor="middle">开统 1700—1742 · 泰陵</text>
+<rect x="430" y="236" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="268.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">太宗 朱承祐</text>
+<text x="595.0" y="295.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">绍统 1742—1771 · 裕陵</text>
+<polyline points="595.0,206.0 595.0,236.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="226.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">第三子</text>
+<rect x="430" y="342" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="374.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">世宗 朱载文</text>
+<text x="595.0" y="401.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">格致 1771—1805 · 康陵</text>
+<polyline points="595.0,312.0 595.0,342.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="332.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">孙</text>
+<rect x="430" y="448" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="480.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">仁宗 朱载安</text>
+<text x="595.0" y="507.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">咸熙 1805—1836 · 定陵</text>
+<polyline points="595.0,418.0 595.0,448.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="438.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">弟</text>
+<rect x="430" y="554" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="586.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">宪宗 朱翊武</text>
+<text x="595.0" y="613.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">靖远 1836—1868 · 昭陵</text>
+<polyline points="595.0,524.0 595.0,554.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="544.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">子</text>
+<rect x="430" y="660" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="692.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">宣宗 朱翊明</text>
+<text x="595.0" y="719.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">承平 1868—1902 · 景陵</text>
+<polyline points="595.0,630.0 595.0,660.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="650.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">子</text>
+<rect x="430" y="766" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="798.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">恭宗 朱弘基</text>
+<text x="595.0" y="825.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">维新 1902—1930 · 和陵</text>
+<polyline points="595.0,736.0 595.0,766.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="756.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">孙</text>
+<rect x="430" y="872" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="904.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">肃宗 朱弘宪</text>
+<text x="595.0" y="931.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">革鼎 1930—1981 · 鼎陵</text>
+<polyline points="595.0,842.0 595.0,872.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="862.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">从弟</text>
+<rect x="430" y="978" width="330" height="76" rx="6" fill="#eef0f2" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="595.0" y="1010.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#1f2328" text-anchor="middle">穆宗 朱弘远</text>
+<text x="595.0" y="1037.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">承宪 1981—2015 · 宪陵</text>
+<polyline points="595.0,948.0 595.0,978.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="968.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">长子</text>
+<rect x="430" y="1084" width="330" height="76" rx="6" fill="#f6ecea" stroke="#8c2f2f" stroke-width="2.0"/>
+<text x="595.0" y="1116.9" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="20" font-weight="700" fill="#8c2f2f" text-anchor="middle">今上 朱昭文</text>
+<text x="595.0" y="1143.7" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">继文 2015— · 崇陵（寿陵）</text>
+<polyline points="595.0,1054.0 595.0,1084.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#arw)"/>
+<text x="774.0" y="1074.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">长子</text>
+<rect x="840" y="130" width="720" height="240" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="856.0" y="160.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">皇族制度四则</text>
+<circle cx="863" cy="175" r="2.4" fill="#8a9099"/>
+<text x="874.0" y="180.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">字辈：承 → 载 → 翊 → 弘 → 昭 → 启（今上为昭字辈，皇子用启字辈）</text>
+<circle cx="863" cy="217" r="2.4" fill="#8a9099"/>
+<text x="874.0" y="222.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">爵位：亲王 · 郡王 · 国公 · 县公；皇储不封爵，储位与爵位两事</text>
+<circle cx="863" cy="259" r="2.4" fill="#8a9099"/>
+<text x="874.0" y="264.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">承袭：嫡长子袭降一等，余子降二等（1718《推恩封令》；1872 停封地，推恩落爵级）</text>
+<circle cx="863" cy="301" r="2.4" fill="#8a9099"/>
+<text x="874.0" y="306.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">机构：皇族委员会（中央办公厅下属·三品）掌名籍、封爵、待遇、宗族档案</text>
+<rect x="840" y="968" width="720" height="170" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="856.0" y="998.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">今上直系（继文十一年）</text>
+<rect x="860" y="1012" width="124" height="100" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="922.0" y="1043.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇后</text>
+<text x="922.0" y="1062.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">沈氏</text>
+<text x="922.0" y="1086.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">江南沈氏</text>
+<rect x="999" y="1012" width="124" height="100" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1061.0" y="1043.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇太子</text>
+<text x="1061.0" y="1062.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">朱启德</text>
+<text x="1061.0" y="1086.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">储君</text>
+<rect x="1138" y="1012" width="124" height="100" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1200.0" y="1043.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇子·次</text>
+<text x="1200.0" y="1062.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">朱启业</text>
+<text x="1200.0" y="1086.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">郡王衔</text>
+<rect x="1277" y="1012" width="124" height="100" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1339.0" y="1043.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇子·三</text>
+<text x="1339.0" y="1062.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">朱启烈</text>
+<text x="1339.0" y="1086.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">郡王衔</text>
+<rect x="1416" y="1012" width="124" height="100" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="1478.0" y="1043.6" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">长公主</text>
+<text x="1478.0" y="1062.3" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="middle">朱启婉</text>
+<text x="1478.0" y="1086.4" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">品位比郡王</text>
+<polyline points="760.0,1096.0 820.0,1096.0 820.0,1062.0 838.0,1062.0" fill="none" stroke="#8a9099" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 4"/>
+<rect x="30" y="968" width="380" height="240" rx="8" fill="#fbfbfc" stroke="#dfe2e6" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="46.0" y="998.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">近支亲王（兄弟·叔伯）</text>
+<rect x="46" y="1008" width="154" height="84" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="123.0" y="1034.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="middle">朱昭衍</text>
+<text x="123.0" y="1057.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="700" fill="#8c2f2f" text-anchor="middle">庄亲王</text>
+<text x="123.0" y="1077.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">掌宗庙祭祀</text>
+<rect x="216" y="1008" width="154" height="84" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="293.0" y="1034.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="middle">朱昭衡</text>
+<text x="293.0" y="1057.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="700" fill="#8c2f2f" text-anchor="middle">恪亲王</text>
+<text x="293.0" y="1077.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇族委副主任</text>
+<rect x="46" y="1104" width="154" height="84" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="123.0" y="1130.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="middle">朱昭序</text>
+<text x="123.0" y="1153.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="700" fill="#8c2f2f" text-anchor="middle">端亲王</text>
+<text x="123.0" y="1173.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">皇族委副主任</text>
+<rect x="216" y="1104" width="154" height="84" rx="6" fill="#f7f8f9" stroke="#c3c8ce" stroke-width="1.5"/>
+<text x="293.0" y="1130.2" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="middle">朱昭广</text>
+<text x="293.0" y="1153.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="700" fill="#8c2f2f" text-anchor="middle">广郡王</text>
+<text x="293.0" y="1173.1" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="middle">堂叔</text>
+<text x="430.0" y="1230.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#8a9099" text-anchor="start">注：世系依《编年史》附三「世系简图」；皇储不封爵，储位与爵位两事（《总设定·第四编》三·爵位制度）。</text>
+</svg>

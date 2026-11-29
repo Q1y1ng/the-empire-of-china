@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1760" viewBox="0 0 1700 1760" role="img" aria-label="中华帝国编年主轴（1700—2026）">
+<title>中华帝国编年主轴（1700—2026）</title>
+<desc>制度元年 → 十帝更替 → 1978 大革命 → 1986 宪制定型 → 2026 继文改制｜据《中华帝国编年史 1700—2026》附一、附三</desc>
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0,0 L10,5 L0,10 z" fill="#8a9099"/>
+</marker>
+</defs>
+<rect x="0" y="0" width="1700" height="1760" fill="#ffffff"/>
+<text x="60" y="64" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="30" font-weight="700" fill="#1f2328">中华帝国编年主轴（1700—2026）</text>
+<text x="60" y="96" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="16" font-weight="400" fill="#5b6169">制度元年 → 十帝更替 → 1978 大革命 → 1986 宪制定型 → 2026 继文改制｜据《中华帝国编年史 1700—2026》附一、附三</text>
+<rect x="60" y="112" width="96" height="4" rx="2" fill="#8c2f2f"/>
+<rect x="60" y="126" width="14" height="14" rx="3" fill="#8c2f2f"/>
+<text x="82.0" y="139.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">建国与制度奠基 1700—1741</text>
+<rect x="470" y="126" width="14" height="14" rx="3" fill="#6b7280"/>
+<text x="492.0" y="139.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">帝制运行 1742—1930</text>
+<rect x="880" y="126" width="14" height="14" rx="3" fill="#8c2f2f"/>
+<text x="902.0" y="139.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">大革命与宪制 1930—1986</text>
+<rect x="1290" y="126" width="14" height="14" rx="3" fill="#9aa1a9"/>
+<text x="1312.0" y="139.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="15" font-weight="400" fill="#5b6169" text-anchor="start">当代 1986—2026</text>
+<line x1="300" y1="150" x2="300" y2="1718" stroke="#d7dade" stroke-width="2"/>
+<rect x="350" y="170" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="170" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="195.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1700</text>
+<circle cx="300" cy="199" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="199" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="197.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">太祖朱承乾登基，国号中华帝国，定都长安</text>
+<text x="374.0" y="219.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">后世定为「制度元年」；1 月 1 日为国庆节</text>
+<rect x="350" y="248" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="248" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="273.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1718</text>
+<circle cx="300" cy="277" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="277" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="275.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">《推恩封令》：爵位与行政权切割</text>
+<text x="374.0" y="297.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">封地推恩，嫡长袭降一等、余子降二等</text>
+<rect x="350" y="326" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="326" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="351.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1720</text>
+<circle cx="300" cy="355" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="355" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="353.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">《国政六策》：爵位不入官序</text>
+<text x="374.0" y="375.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">任官以考选；监察、检察、司法分立</text>
+<rect x="350" y="404" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="404" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="429.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1742</text>
+<circle cx="300" cy="433" r="6" fill="#6b7280"/>
+<circle cx="300" cy="433" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="431.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">太宗朱承祐继位，改元绍统</text>
+<text x="374.0" y="453.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">行政去人格化，七州运转成熟</text>
+<rect x="350" y="482" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="482" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="507.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1771</text>
+<circle cx="300" cy="511" r="6" fill="#6b7280"/>
+<circle cx="300" cy="511" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="509.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">世宗朱载文继位，改元格致</text>
+<text x="374.0" y="531.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">年号取「格物致知」，工业化启动</text>
+<rect x="350" y="560" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="560" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="585.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1805</text>
+<circle cx="300" cy="589" r="6" fill="#6b7280"/>
+<circle cx="300" cy="589" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="587.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">帝国史上第一次制度化皇位交接</text>
+<text x="374.0" y="609.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">皇储经政治学院→基层→地方→省→州→中央部门考核后继位</text>
+<rect x="350" y="638" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="638" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="663.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1836</text>
+<circle cx="300" cy="667" r="6" fill="#6b7280"/>
+<circle cx="300" cy="667" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="665.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">宪宗朱翊武继位，改元靖远</text>
+<text x="374.0" y="687.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">边疆军府改省；「州管行政，军权归中央」入典</text>
+<rect x="350" y="716" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="716" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="741.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1868</text>
+<circle cx="300" cy="745" r="6" fill="#6b7280"/>
+<circle cx="300" cy="745" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="743.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">宣宗朱翊明继位，改元承平</text>
+<text x="374.0" y="765.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">全国铁路电报网贯通；世界第一工业强国</text>
+<rect x="350" y="794" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="794" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="819.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1872</text>
+<circle cx="300" cy="823" r="6" fill="#6b7280"/>
+<circle cx="300" cy="823" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="821.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">《停封地令》：封地改年金</text>
+<text x="374.0" y="843.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">贵族免税与地税并轨；边疆改省同批推行</text>
+<rect x="350" y="872" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="872" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="897.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1902</text>
+<circle cx="300" cy="901" r="6" fill="#6b7280"/>
+<circle cx="300" cy="901" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="899.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">恭宗朱弘基继位，改元维新</text>
+<text x="374.0" y="921.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">一战武装中立；帝国黄金时代（1919—1930）</text>
+<rect x="350" y="950" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="950" width="7" height="58" rx="3" fill="#6b7280"/>
+<text x="250.0" y="975.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1930</text>
+<circle cx="300" cy="979" r="6" fill="#6b7280"/>
+<circle cx="300" cy="979" r="11" fill="none" stroke="#6b7280" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="977.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">肃宗朱弘宪继位，改元革鼎</text>
+<text x="374.0" y="999.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">恭宗从弟；前半生五次改革被消解</text>
+<rect x="350" y="1028" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1028" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="1053.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1978</text>
+<circle cx="300" cy="1057" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="1057" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1055.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">肃宗宣布「帝国进入非常时期」</text>
+<text x="374.0" y="1077.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">革鼎四十八年，全国制度大革命爆发</text>
+<rect x="350" y="1106" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1106" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="1131.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1981</text>
+<circle cx="300" cy="1135" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="1135" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1133.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">肃宗驾崩；穆宗朱弘远继位，改元承宪</text>
+<text x="374.0" y="1155.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">遗训「朕不能替后世决定改革的终点」</text>
+<rect x="350" y="1184" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1184" width="7" height="58" rx="3" fill="#8c2f2f"/>
+<text x="250.0" y="1209.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1986</text>
+<circle cx="300" cy="1213" r="6" fill="#8c2f2f"/>
+<circle cx="300" cy="1213" r="11" fill="none" stroke="#8c2f2f" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1211.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">《中华帝国宪法》颁布，大革命结束</text>
+<text x="374.0" y="1233.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">议会 720 席；首届八州州代会；宪法日入法定纪念日</text>
+<rect x="350" y="1262" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1262" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1287.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">1990</text>
+<circle cx="300" cy="1291" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1291" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1289.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">中发〔1990〕7 号：查贪查腐专项斗争</text>
+<text x="374.0" y="1311.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">承宪九年，大革命后第一次全国性执刀体检</text>
+<rect x="350" y="1340" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1340" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1365.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">2015</text>
+<circle cx="300" cy="1369" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1369" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1367.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">穆宗崩；今上朱昭文于凝命殿即位</text>
+<text x="374.0" y="1389.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">宪法法院院长监誓；次年元旦改元继文</text>
+<rect x="350" y="1418" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1418" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1443.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">2016</text>
+<circle cx="300" cy="1447" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1447" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1445.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">皇室事务委员会改称皇族委员会</text>
+<text x="374.0" y="1467.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">列中央办公厅下属机构，三品州部级</text>
+<rect x="350" y="1496" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1496" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1521.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">2020</text>
+<circle cx="300" cy="1525" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1525" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1523.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">开国三百二十周年阅兵</text>
+<text x="374.0" y="1545.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">国家广场；皇帝检阅</text>
+<rect x="350" y="1574" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1574" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1599.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">2025</text>
+<circle cx="300" cy="1603" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1603" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1601.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">胜利八十周年阅兵</text>
+<text x="374.0" y="1623.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">9 月 2 日，国家广场</text>
+<rect x="350" y="1652" width="1250" height="58" rx="6" fill="#f7f8f9" stroke="#e3e5e8" stroke-width="1"/>
+<rect x="350" y="1652" width="7" height="58" rx="3" fill="#9aa1a9"/>
+<text x="250.0" y="1677.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="25" font-weight="700" fill="#1f2328" text-anchor="end">2026</text>
+<circle cx="300" cy="1681" r="6" fill="#9aa1a9"/>
+<circle cx="300" cy="1681" r="11" fill="none" stroke="#9aa1a9" stroke-width="1.2" opacity="0.45"/>
+<text x="374.0" y="1679.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="17" font-weight="700" fill="#1f2328" text-anchor="start">继文改制收官</text>
+<text x="374.0" y="1701.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#5b6169" text-anchor="start">九常委、二十七名政治局委员、45 个省级单位（43 省＋2 市）</text>
+<text x="60.0" y="1732.0" font-family="Source Han Sans SC, Microsoft YaHei, SimHei, sans-serif" font-size="14" font-weight="400" fill="#8a9099" text-anchor="start">注：年号为「逾年改元」，登基当年称即位年、次年为元年（《编年史》附三·换算规则）；1978—1986 为大革命全程，1986.03 宪法颁布即大革命结束。</text>
+</svg>
