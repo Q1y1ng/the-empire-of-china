@@ -24,13 +24,13 @@ PX = 52.0 / 320.0          # 1 设计像素 = 0.1625 mm
 BOARD_W, BOARD_H, BOARD_T = 52.0, 110.0, 3.0
 BOARD_R = 6.0
 STAR_R = 18.0
-RING_R = 21.4
+RING_R = 22.1
 BAR_DX, BAR_W, BAR_H = 8.45, 2.8, 0.45
 EMBLEM_Z = 0.0        # 板心在原点：板 z ∈ [-55, +55]
 EMBLEM_Y = -0.96      # 帅星离板面（mm）：压在杠（0.50）、穗带、叶层之上
 WREATH_Y = -0.70      # 穗带中心：位于杠顶(-0.50)与叶层(-0.82)之间
 
-GRAIN_L, GRAIN_W, GRAIN_DR = 40 * PX, 19 * PX, 5.2 * PX
+GRAIN_L, GRAIN_W, GRAIN_DR = 36 * PX, 23 * PX, 4.4 * PX
 GOLD = (0.830, 0.575, 0.150, 1.0)
 SILV = (0.700, 0.735, 0.775, 1.0)
 
@@ -274,7 +274,7 @@ def mat_star():
     nt.links.new(vor.outputs["Distance"], mix.inputs["Color1"])
     nt.links.new(noise.outputs["Fac"], mix.inputs["Color2"])
     bmp = nt.nodes.new("ShaderNodeBump")
-    bmp.inputs["Strength"].default_value = 0.85
+    bmp.inputs["Strength"].default_value = 0.55
     bmp.inputs["Distance"].default_value = 0.00022
     nt.links.new(mix.outputs["Color"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], b.inputs["Normal"])
@@ -485,7 +485,7 @@ def grain_base(mat):
     bm.from_mesh(ob.data)
     for v in bm.verts:
         t = max(0.0, min(1.0, v.co.x + 0.5))
-        f = math.sin(math.pi * t) ** 0.45
+        f = math.sin(math.pi * t) ** 0.38
         v.co.x = v.co.x * GRAIN_L * MM
         v.co.y = v.co.y * f * GRAIN_W * MM * 0.36
         v.co.z = v.co.z * f * GRAIN_W * MM * 0.52
@@ -543,7 +543,7 @@ def wheat_band(a0, a1, R, width, thick, mat, name="wheat_band", y0=None):
 def make_wheat(a0, a1, mats, cross=False):
     span = a1 - a0
     half = abs(span) / 2.0
-    n = max(12, int(abs(span) / 6.4))
+    n = max(12, int(abs(span) / 7.4))
     step = span / n
     base = grain_base(mats["gold"])
     base.location = (0, 0, -0.5)          # 模板藏到板后
@@ -560,13 +560,12 @@ def make_wheat(a0, a1, mats, cross=False):
         ar = math.radians(a)
         # 沿弧指向穗尖的切向
         tx, tz = sgn * math.cos(ar), -sgn * math.sin(ar)
-        taper = (0.62 + 0.38 * math.sin(math.pi * t_ear)
-                 - 0.34 * max(0.0, min(1.0, (t_ear - 0.62) / 0.38)) ** 2
-                 - 0.18 * max(0.0, min(1.0, (t_ear - 0.90) / 0.10)) ** 2)
+        taper = (0.88 + 0.12 * math.sin(math.pi * t_ear)
+                 - 0.30 * max(0.0, min(1.0, (t_ear - 0.80) / 0.20)) ** 2)
         for row in (0, 1):
             if t_ear > 0.90 and row == 1:
                 continue
-            ang = math.atan2(tz, tx) + math.radians(34.0) * (1 if row == 0 else -1)
+            ang = math.atan2(tz, tx) + math.radians(22.0) * (1 if row == 0 else -1)
             dr = GRAIN_DR if row == 0 else -GRAIN_DR
             x, z = pos(a, RING_R + dr)
             g = base.copy()
@@ -623,17 +622,32 @@ def make_wheat(a0, a1, mats, cross=False):
     if cross:
         cu3 = bpy.data.curves.new("cross", "CURVE")
         cu3.dimensions = "3D"
-        cu3.bevel_depth = 0.14 * MM
+        cu3.bevel_depth = 0.26 * MM
         for k in (-1, 1):
-            x0, z0 = pos(180.0 + 6.0 * k, RING_R - 1.0 * PX)
-            x1, z1 = pos(180.0 - 8.0 * k, RING_R * 1.06)
             sp = cu3.splines.new("POLY")
-            sp.points.add(1)
-            sp.points[0].co = (x0 * MM, (WREATH_Y - 0.02) * MM, (z0 + EMBLEM_Z) * MM, 1)
-            sp.points[1].co = (x1 * MM, (WREATH_Y - 0.02) * MM, (z1 + EMBLEM_Z) * MM, 1)
+            sp.points.add(2)
+            pts3 = (pos(180.0 + 10.0 * k, RING_R - 1.0),
+                    pos(180.0 + 2.0 * k, RING_R + 3.0),
+                    pos(180.0 - 13.0 * k, RING_R + 7.0))
+            for j, (px_, pz_) in enumerate(pts3):
+                sp.points[j].co = (px_ * MM, (WREATH_Y - 0.55) * MM,
+                                   (pz_ + EMBLEM_Z) * MM, 1)
         ob3 = bpy.data.objects.new("cross", cu3)
         ob3.data.materials.append(mats["gold"])
         bpy.context.collection.objects.link(ob3)
+        # 交叉处扎带
+        cu4 = bpy.data.curves.new("tie", "CURVE")
+        cu4.dimensions = "3D"
+        cu4.bevel_depth = 0.30 * MM
+        sp = cu4.splines.new("POLY")
+        sp.points.add(1)
+        a0 = pos(175.0, RING_R + 3.2)
+        a1 = pos(185.0, RING_R + 3.2)
+        sp.points[0].co = (a0[0] * MM, (WREATH_Y - 0.60) * MM, (a0[1] + EMBLEM_Z) * MM, 1)
+        sp.points[1].co = (a1[0] * MM, (WREATH_Y - 0.60) * MM, (a1[1] + EMBLEM_Z) * MM, 1)
+        ob4 = bpy.data.objects.new("tie", cu4)
+        ob4.data.materials.append(mats["gold"])
+        bpy.context.collection.objects.link(ob4)
 
 
 def build_rank(rank, mats, offset_x):

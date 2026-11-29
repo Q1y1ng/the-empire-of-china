@@ -53,7 +53,19 @@ def sample(z):
     return v["a"], v["front"], v["back"]
 
 
-def coat_ring(z, n=64, exp=2.2, ease=0.040):
+def ease_at(z):
+    if z < 0.75:
+        return 0.050
+    if z < 1.00:
+        return 0.028
+    if 1.030 <= z <= 1.110:
+        return 0.012
+    if z < 1.30:
+        return 0.024
+    return 0.032
+
+
+def coat_ring(z, n=64, exp=2.2, ease=None):
     a, fr, bk = sample(min(z, 1.50))
     cy = (fr + bk) / 2.0
     b = (bk - fr) / 2.0
@@ -63,6 +75,8 @@ def coat_ring(z, n=64, exp=2.2, ease=0.040):
         a = a * (1 - t) + 0.098 * t
         b = b * (1 - t) + 0.090 * t
         cy = cy * (1 - t)
+    if ease is None:
+        ease = ease_at(z)
     a += ease
     b += ease
     pts = []
@@ -110,7 +124,7 @@ for poly in me.polygons:
     c = poly.center
     if c.z <= 1.28 or c.y >= 0:
         continue
-    g = 0.0 if c.z <= 1.28 else (c.z - 1.28) / (1.55 - 1.28) * math.radians(58)
+    g = 0.0 if c.z <= 1.28 else (c.z - 1.28) / (1.55 - 1.28) * math.radians(42)
     ang = math.atan2(c.x, -c.y)
     if abs(ang) < g:
         drop.append(poly.index)
@@ -149,7 +163,7 @@ def arm_path(sgn):
 
 def sleeve(sgn, n=20, seg=14):
     path = arm_path(sgn)
-    radii = [0.098, 0.078, 0.060]
+    radii = [0.092, 0.074, 0.058]
     rings = []
     for k in range(seg + 1):
         t = k / seg
@@ -212,7 +226,8 @@ def cloth(ob, pin_idx, mass=0.45):
 
 
 # 大衣：领口/肩部 + 腰部两圈固定（腰带位置）
-coat_pin = [v.index for v in coat.data.vertices if v.co.z > 1.50]
+coat_pin = [v.index for v in coat.data.vertices
+            if v.co.z > 1.50 or (1.030 < v.co.z < 1.110)]
 cloth(coat, coat_pin)
 
 for sl in sleeves:
