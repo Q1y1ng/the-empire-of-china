@@ -70,7 +70,7 @@ def reset_scene():
     sc.cycles.denoising_use_gpu = True
     sc.cycles.use_denoising = True
     try:
-        sc.cycles.denoiser = "OPTIX" if chosen == "OPTIX" else "OPENIMAGEDENOISE"
+        sc.cycles.denoiser = "OPENIMAGEDENOISE"
     except Exception:
         pass
     print(f"[gpu] compute={chosen} devices=" +
@@ -140,6 +140,18 @@ def _weave_height(nt, kind="twill", scale=2400.0, angle=45.0, distort=1.6, detai
         nt.links.new(mp.outputs["Vector"], w.inputs["Vector"])
         return w
 
+    if kind == "diag":
+        w = bpy.data.node_groups  # noqa: F841  (占位，保持结构清晰)
+        wd = nt.nodes.new("ShaderNodeTexWave")
+        wd.wave_type = "BANDS"
+        wd.bands_direction = "DIAGONAL"
+        wd.wave_profile = "SAW"
+        wd.inputs["Scale"].default_value = scale
+        wd.inputs["Distortion"].default_value = distort
+        wd.inputs["Detail"].default_value = detail
+        nt.links.new(mp.outputs["Vector"], wd.inputs["Vector"])
+        return wd.outputs["Fac"]
+
     w1 = wave("X")
     if kind == "warp":
         return w1.outputs["Fac"]
@@ -156,7 +168,7 @@ def _weave_height(nt, kind="twill", scale=2400.0, angle=45.0, distort=1.6, detai
 
 def _base_mat(name, color, metal, rough, aniso=0.0, sheen=0.0,
               weave=("twill", 2200.0, 45.0), weave_strength=0.45,
-              thread_scale=0.0, tex_scale=1500.0, bump=0.2):
+              thread_scale=0.0, tex_scale=1500.0, bump=0.2, weave_distance=0.00022):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -174,7 +186,7 @@ def _base_mat(name, color, metal, rough, aniso=0.0, sheen=0.0,
     h = _weave_height(nt, kind, wscale, wangle, 0.0, 0.0)
     bmp = nt.nodes.new("ShaderNodeBump")
     bmp.inputs["Strength"].default_value = weave_strength
-    bmp.inputs["Distance"].default_value = 0.00022
+    bmp.inputs["Distance"].default_value = weave_distance
     nt.links.new(h, bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], b.inputs["Normal"])
 
@@ -192,20 +204,40 @@ def _base_mat(name, color, metal, rough, aniso=0.0, sheen=0.0,
 
 
 def mat_satin():
-    m = _base_mat("satin", (0.004, 0.004, 0.005, 1), 0.0, 0.78,
-                  aniso=0.3, sheen=0.25,
-                  weave=("twill", 850.0, 45.0), weave_strength=0.55,
-                  tex_scale=900.0, bump=0.2)
-    b = m.node_tree.nodes["Principled BSDF"]
+    m = bpy.data.materials.new("satin")
+    m.use_nodes = True
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (0.0045, 0.0045, 0.0050, 1)
+    b.inputs["Roughness"].default_value = 0.62
+    b.inputs["Metallic"].default_value = 0.0
+    if "Sheen Weight" in b.inputs:
+        b.inputs["Sheen Weight"].default_value = 0.85
+        b.inputs["Sheen Roughness"].default_value = 0.30
     if "Specular IOR Level" in b.inputs:
         b.inputs["Specular IOR Level"].default_value = 0.22
-    # 缎面：斜纹之外再叠一层更细的经纬
-    h2 = _weave_height(m.node_tree, "warp", 2600.0, 0.0, 0.0, 0.0)
-    bmp2 = m.node_tree.nodes.new("ShaderNodeBump")
-    bmp2.inputs["Strength"].default_value = 0.16
-    bmp2.inputs["Distance"].default_value = 0.00008
-    m.node_tree.links.new(h2, bmp2.inputs["Height"])
-    m.node_tree.links.new(bmp2.outputs["Normal"], b.inputs["Normal"])
+
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "DIAGONAL"
+    wave.wave_profile = "SIN"
+    wave.inputs["Scale"].default_value = 115.0
+    wave.inputs["Distortion"].default_value = 0.6
+    wave.inputs["Detail"].default_value = 1.0
+    nt.links.new(tc.outputs["Object"], wave.inputs["Vector"])
+
+    bmp = nt.nodes.new("ShaderNodeBump")
+    bmp.inputs["Strength"].default_value = 0.7
+    bmp.inputs["Distance"].default_value = 0.00022
+    nt.links.new(wave.outputs["Fac"], bmp.inputs["Height"])
+    nt.links.new(bmp.outputs["Normal"], b.inputs["Normal"])
+
+    ramp = nt.nodes.new("ShaderNodeMapRange")
+    ramp.inputs["To Min"].default_value = 0.52
+    ramp.inputs["To Max"].default_value = 0.72
+    nt.links.new(wave.outputs["Fac"], ramp.inputs["Value"])
+    nt.links.new(ramp.outputs["Result"], b.inputs["Roughness"])
     return m
 
 
@@ -502,7 +534,7 @@ def make_wheat(a0, a1, mats, cross=False):
         tx, tz = math.cos(ar) * sgn, -math.sin(ar) * sgn
         ox, oz = math.sin(ar), math.cos(ar)
         bx, bz = pos(end_a, RING_R)
-        for k in (-1.0, 0.0, 1.0):
+        for k in ():
             ang = math.atan2(tz, tx) + math.radians(5.0 * k)
             vx, vz = math.cos(ang) + ox * 0.26, math.sin(ang) + oz * 0.26
             nn = math.hypot(vx, vz) or 1
@@ -542,6 +574,9 @@ def build_rank(rank, mats, offset_x):
                depth=0.14 * MM, mat=mats[rank["border"]], y=-0.0003)
     for k, which in enumerate(rank["bars"]):
         bx = (k - 1) * BAR_DX
+        under = prism(f"bar_base{k}", rounded_rect_pts(BAR_W - 0.5, 96.0, 0.55, 4),
+                      0.16, -0.16, mats[which], bevel_mm=0.04)
+        under.location.x += bx
         rope(f"bar{k}", [(bx, -48.0), (bx, 48.0)], 0.86, 0.50, 3.3, mats[which], flat=0.16,
              y=-0.30, per_turn=9)
         # 曲线转网格后原点在世界原点，这里直接平移
