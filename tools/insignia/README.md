@@ -25,6 +25,25 @@ blender -b --factory-startup -P build_zhanshang.py -- --res 900 --samples 48 --v
 
 参数：`--res` `--samples` `--view front|hero|macro` `--only 元帅|中帅|准帅` `--out`。
 
+## 出图之后：跟参考图对齐比（2026-11-29 起）
+
+成图不能只靠「看一眼像不像」。用 `tools/audit/compare.py` 把参考图和正投成图对齐到同一尺度：
+
+```bash
+py -3 tools/audit/compare.py \
+  --ref    tools/insignia/refs/帅官三等·真品参考.jpg \
+  --render "docs/assets/军衔肩章(2026)·帅官三等·正投.png" \
+  --panel 2 --board-mm 52,110 --px-per-mm 8.1702 \
+  --out "$TEMP/insignia/cmp.png"
+```
+
+`--panel` 取三联里的第几块（0=准帅、1=中帅、2=元帅），`--px-per-mm` = `1920/235`。
+输出并排图 + 叠合图 + 「宽高比差 / 亮部列峰 / 列峰配对差」，用法与三条对齐硬约束见
+[`tools/audit/README.md`](../audit/README.md) 第十一节。
+
+**第一次跑就抓到的问题**：参考图板 142×354（0.4011）vs 设计 52×110（0.4727），差 18%——
+若宽 52 mm，则长应 129.6 mm。这条要作者裁决，别自己改尺寸。
+
 ## 渲染纪律（硬性）
 
 **只用 GPU。** `reset_scene()` 会在 Cycles 偏好里依次尝试 OPTIX → CUDA → HIP → METAL →
