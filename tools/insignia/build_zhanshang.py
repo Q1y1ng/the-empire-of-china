@@ -568,7 +568,7 @@ def make_wheat(a0, a1, mats, cross=False):
         for row in (0, 1):
             if t_ear > 0.90 and row == 1:
                 continue
-            ang = math.atan2(tz, tx) + math.radians(22.0) * (1 if row == 0 else -1)
+            ang = math.atan2(tz, tx) + math.radians(30.0 if row == 0 else 11.0)
             dr = GRAIN_DR if row == 0 else -GRAIN_DR
             x, z = pos(a, RING_R + dr)
             g = base.copy()
@@ -623,31 +623,30 @@ def make_wheat(a0, a1, mats, cross=False):
     bpy.context.collection.objects.link(ob2)
 
     if cross:
+        # 两枝在正下方并拢，用一道扎箍束住（不是叉）
         cu3 = bpy.data.curves.new("cross", "CURVE")
         cu3.dimensions = "3D"
-        cu3.bevel_depth = 0.26 * MM
+        cu3.bevel_depth = 0.20 * MM
         for k in (-1, 1):
             sp = cu3.splines.new("POLY")
-            sp.points.add(2)
-            pts3 = (pos(180.0 + 10.0 * k, RING_R - 1.0),
-                    pos(180.0 + 2.0 * k, RING_R + 3.0),
-                    pos(180.0 - 13.0 * k, RING_R + 7.0))
-            for j, (px_, pz_) in enumerate(pts3):
-                sp.points[j].co = (px_ * MM, (WREATH_Y - 0.55) * MM,
-                                   (pz_ + EMBLEM_Z) * MM, 1)
+            sp.points.add(1)
+            p0 = pos(180.0 + 8.0 * k, RING_R - 0.8)
+            p1 = pos(180.0 + 1.0 * k, RING_R + 1.2)
+            sp.points[0].co = (p0[0] * MM, (WREATH_Y - 0.50) * MM, (p0[1] + EMBLEM_Z) * MM, 1)
+            sp.points[1].co = (p1[0] * MM, (WREATH_Y - 0.50) * MM, (p1[1] + EMBLEM_Z) * MM, 1)
         ob3 = bpy.data.objects.new("cross", cu3)
         ob3.data.materials.append(mats["gold"])
         bpy.context.collection.objects.link(ob3)
-        # 交叉处扎带
+        # 扎箍：横跨两枝的短带
         cu4 = bpy.data.curves.new("tie", "CURVE")
         cu4.dimensions = "3D"
-        cu4.bevel_depth = 0.30 * MM
+        cu4.bevel_depth = 0.55 * MM
         sp = cu4.splines.new("POLY")
         sp.points.add(1)
-        a0 = pos(175.0, RING_R + 3.2)
-        a1 = pos(185.0, RING_R + 3.2)
-        sp.points[0].co = (a0[0] * MM, (WREATH_Y - 0.60) * MM, (a0[1] + EMBLEM_Z) * MM, 1)
-        sp.points[1].co = (a1[0] * MM, (WREATH_Y - 0.60) * MM, (a1[1] + EMBLEM_Z) * MM, 1)
+        a0 = pos(173.0, RING_R + 1.0)
+        a1 = pos(187.0, RING_R + 1.0)
+        sp.points[0].co = (a0[0] * MM, (WREATH_Y - 0.52) * MM, (a0[1] + EMBLEM_Z) * MM, 1)
+        sp.points[1].co = (a1[0] * MM, (WREATH_Y - 0.52) * MM, (a1[1] + EMBLEM_Z) * MM, 1)
         ob4 = bpy.data.objects.new("tie", cu4)
         ob4.data.materials.append(mats["gold"])
         bpy.context.collection.objects.link(ob4)
