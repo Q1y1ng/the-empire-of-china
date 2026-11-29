@@ -271,3 +271,35 @@ py -3 tools/audit/pairs.py --contract tools/audit/contracts/palace_pairs.json
 
 `--learn` 为什么需要 `--suffix 2`：名字带建筑名前缀（金瓯殿／政枢殿／…），不归并会得到
 5,372 类、看不出常量；归并末两段后同一条构造跨十几座殿宇，一眼就是同一个数。
+
+## 十三、每步包围盒打印（`bbox.py`）
+
+```bash
+# 读 manifest（0.5 s，每次构建后立刻能跑）
+py -3 tools/audit/bbox.py --manifest build/hall_manifest.json --only 墙身,槛墙
+
+# 跟上一轮比，只报漂移
+py -3 tools/audit/bbox.py --manifest build/hall_manifest.json \
+    --baseline "$TEMP/bbox_prev.json" --out "$TEMP/bbox_prev.json"
+
+# 任何 .blend 都能量，不必有 manifest
+blender -b model.blend --factory-startup -P tools/audit/bbox.py -- --only 墙身
+```
+
+灵感是农棚那篇的第 4 条经验：每步结束打印世界坐标 AABB，立刻发现「墙悬空」「坐标翻倍」。
+这是整套方法里最土、但最快见效的一条——不需要断言框架，不挑格式。
+
+报什么：整体 AABB → 按前缀分组（按高度排，一眼看尺度）→ `--only` 筛选明细
+（尺寸/中心/最低点）→ 三类硬毛病 → 相对基线漂移。
+
+**判据边界（都是误报踩出来的）**：
+
+| 现象 | 判为 | 理由 |
+| --- | --- | --- |
+| 一个分量为 0（地面、幕墙、圆盘） | 正常 | 平面/薄片本就如此 |
+| **两个以上**分量为 0 | 零尺寸 | 点/线状坍塌才是真错 |
+| 个别小构件靠近原点 | 正常 | 椅子本来就在小坐标附近 |
+| ≥5 个且 >20% 的物体中心在 ±5 m 内 | 堆在原点 | 多半是漏了 `matrix_world` |
+
+2026-11-29 实测：`hall_manifest.json` 68 物体、20 组，硬毛病 0 条；
+往基线里注入 0.5 m 漂移，`[~] 中央圆盘 漂移 0.500 m` 当场抓出、退出码 1。
