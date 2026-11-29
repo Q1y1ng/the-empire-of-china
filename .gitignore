@@ -19,3 +19,4 @@ tools/palace/assets/*_nor_gl.png
 
 # 外部 3D 资产（大体积，不入库）
 refs/models/
+!refs/models/**/*.md
