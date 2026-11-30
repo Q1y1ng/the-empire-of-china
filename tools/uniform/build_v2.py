@@ -268,8 +268,8 @@ def build_facing():
         g = v_half_angle(z) or math.radians(5)
         pts = []
         for k in range(17):
-            ang = FRONT - g * 1.45 + 2.9 * g * k / 16
-            aa, bb = a * 0.985, b * 0.985
+            ang = FRONT - g * 1.70 + 3.4 * g * k / 16
+            aa, bb = a * 0.998, b * 0.998
             pts.append((aa * math.cos(ang), bb * math.sin(ang), z))
         rings.append(pts)
     add_grid("内襟", rings, "coat", closed=False)
@@ -321,8 +321,8 @@ def build_lapels():
     for z in (1.560, 1.520, 1.470, 1.420, 1.370, 1.330, 1.310):
         a, b = D.coat_profile_at(z)
         g = max(v_half_angle(z), math.radians(4))
-        xi = a * math.sin(g) * 0.98
-        yi = -b * math.cos(g) * 1.02
+        xi = a * math.sin(g) * 0.95
+        yi = -b * math.cos(g) * 1.10
         xo = min(a * math.sin(g) + 0.070 + 0.035 * (z - 1.33), a * 0.98)
         yo = -b * math.cos(g) - 0.026
         rows.append((z, xi, yi, xo, yo))
