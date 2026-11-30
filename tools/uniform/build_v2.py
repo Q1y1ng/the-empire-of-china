@@ -221,8 +221,7 @@ def star(name, center, r, matkey, normal="-Y", depth=0.006, inner=0.40):
 # ------------------------------------------------------------------ 大衣壳
 PROF = D.COAT_PROFILE
 N = 192
-SHELL_RINGS = [ring(z, a, b, N, D.COAT["exp"]) for z, a, b in PROF]
-FRONT = -math.pi / 2  # 正前 = -Y
+FRONT = -math.pi / 2
 
 
 def v_half_angle(z):
@@ -233,17 +232,6 @@ def v_half_angle(z):
     return math.radians(44.0) * t
 
 
-def in_v(c):
-    if c.z <= 1.31:
-        return False
-    ang = math.atan2(c.y, c.x) - FRONT
-    while ang > math.pi:
-        ang -= 2 * math.pi
-    while ang < -math.pi:
-        ang += 2 * math.pi
-    return abs(ang) < v_half_angle(c.z)
-
-
 def in_armhole(c):
     for sx in (1, -1):
         if (c - Vector((sx * 0.198, 0.004, 1.455))).length < 0.088:
@@ -251,12 +239,24 @@ def in_armhole(c):
     return False
 
 
-def skip_shell(c):
-    return in_v(c) or in_armhole(c)
+def panel_rings(side, n=64):
+    """左右两片前身：首点严格落在 V 切口上（θ = FRONT ± g），末点在背中缝。"""
+    rings = []
+    for z, a, b in PROF:
+        g = v_half_angle(z)
+        th0 = FRONT + side * g
+        th1 = FRONT + side * math.pi
+        pts = []
+        for k in range(n + 1):
+            th = th0 + (th1 - th0) * k / n
+            pts.append((a * math.cos(th), b * math.sin(th), z))
+        rings.append(pts)
+    return rings
 
 
-shell = add_grid("大氅·身", SHELL_RINGS, "coat", closed=True, skip=skip_shell)
-print("SHELL", len(shell.data.vertices), len(shell.data.polygons))
+for _side, _nm in ((1, "R"), (-1, "L")):
+    add_grid(f"大氅·身{_nm}", panel_rings(_side), "coat", closed=False, skip=in_armhole)
+print("SHELL", sum(len(o.data.vertices) for o in bpy.data.objects if o.name.startswith("大氅·身")))
 
 
 # 内襟：V 区内退 8 mm 的背板，挡住胸腔
@@ -321,8 +321,8 @@ def build_lapels():
     for z in (1.560, 1.520, 1.470, 1.420, 1.370, 1.330, 1.310):
         a, b = D.coat_profile_at(z)
         g = max(v_half_angle(z), math.radians(4))
-        xi = a * math.sin(g) * 0.95
-        yi = -b * math.cos(g) * 1.10
+        xi = a * math.sin(g)
+        yi = -b * math.cos(g) - 0.0006
         xo = min(a * math.sin(g) + 0.070 + 0.035 * (z - 1.33), a * 0.98)
         yo = -b * math.cos(g) - 0.026
         rows.append((z, xi, yi, xo, yo))
