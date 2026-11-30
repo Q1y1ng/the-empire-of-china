@@ -1,0 +1,15 @@
+{
+ "unit": "宽/高 %（高度取 1.860 m）",
+ "model_height_m": 1.86,
+ "model_profile_pct": {
+  "shoulder_1.510": 25.6,
+  "chest_1.380": 24.7,
+  "waist_1.075": 20.2,
+  "hip_0.950": 21.9,
+  "hem_0.500": 23.9
+ },
+ "ref_profile_pct": null,
+ "ref_status": "待手工描剪影 mask；概念图黑衣近黑底（亮度中位 11、边缘像素 1.2%），自动分割不可用",
+ "tolerance_pct": 2.0,
+ "note": "参考侧数字量到后填 ref_profile_pct，即可用 tools/audit/fit_iou.py 的剖面模式判定"
+}
