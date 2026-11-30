@@ -82,17 +82,18 @@ def M(key):
 
 
 # ------------------------------------------------------------------ 网格工具
-def obj(name, verts, faces, matkey, smooth=True):
+def obj(name, verts, faces, matkey, smooth=True, recalc=True):
     me = bpy.data.meshes.new(name)
     me.from_pydata([Vector(v) for v in verts], [], faces)
     me.validate()
     me.update()
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    bm.to_mesh(me)
-    bm.free()
+    if recalc:
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bm.to_mesh(me)
+        bm.free()
     ob = bpy.data.objects.new(name, me)
     ob.data.materials.append(M(matkey) if isinstance(matkey, str) else matkey)
     col.objects.link(ob)
@@ -451,13 +452,13 @@ def build_cap():
     band("帽·墙", 1.755, 1.795, 0.098, 0.108, 0.098, 0.108, 0.006, "coat", n=72, exp=2.0)
     band("帽·红箍", 1.753, 1.766, 0.101, 0.111, 0.101, 0.111, 0.004,
          "imperial_red", n=72, exp=2.0)
-    rings = [cring(1.792, 0.098, 0.108, 0.000),
-             cring(1.814, 0.110, 0.122, 0.008),
-             cring(1.836, 0.124, 0.136, 0.014),
-             cring(1.850, 0.128, 0.140, 0.016)]
+    rings = [cring(1.793, 0.098, 0.108, 0.000),
+             cring(1.830, 0.112, 0.124, 0.010),
+             cring(1.858, 0.132, 0.146, 0.014),
+             cring(1.884, 0.150, 0.164, 0.022)]
     add_grid("帽·冠", rings, "coat", closed=True)
-    top = cring(1.850, 0.128, 0.140, 0.016)
-    obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False)
+    top = cring(1.884, 0.150, 0.164, 0.022)
+    obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False, recalc=False)
     # 檐：前 104° 弧板，外伸 72 mm、下垂 28 mm
     n = 48
     th0, th1 = -146.0, -34.0
@@ -566,7 +567,7 @@ def setup():
 
 CAM = setup()
 SHOTS = [
-    ("四分之三", (2.30, -3.20, 1.42), (0, 0, 1.02), 82, 0.80),
+    ("四分之三", (2.30, -3.20, 1.95), (0, 0, 1.00), 82, 0.80),
     ("正面", (0, -6.0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("侧面", (6.0, 0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("背面", (0, 6.0, 0.95), (0, 0, 0.95), 0, 0.72),
