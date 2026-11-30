@@ -129,3 +129,26 @@ v2 做法：**按颈部环线裁**（保留 z>1.50 的全部，肩胸藏进大�
 
 模型侧剖面已经算好，参考侧数字一填就能判定：`tools/uniform/ref_spec.json` 里
 肩 25.6 / 胸 24.7 / 腰 20.2 / 臀 21.9 / 摆 23.9（宽÷高 %，容差 2）。
+
+## 11. 交接状态（2026-12-01 00:00）
+
+**代码**：`build_v2.py`（可直接跑，见文件头用法）；`tools/audit/fit_iou.py`（IoU+剖面，支持 `--ref-mask`）；
+`tools/audit/ref_spec.py`（肩章判定）；`tools/uniform/ref_spec.json`（模型剖面 25.6/24.7/20.2/21.9/23.9）。
+
+**能跑的命令**：
+```bash
+# 礼服四视图（WIP，出到 TEMP）
+blender -b --factory-startup -P build_v2.py -- --res 1200 --samples 32 --out "$TEMP/uni_v2"
+# 剪影（RGBA）
+blender -b --factory-startup -P build_v2.py -- --res 600 --samples 4 --only 正面 --silhouette --out "$TEMP/silh"
+# 肩章判定（4 项 PASS）
+py -3 tools/audit/ref_spec.py --spec tools/insignia/ref_spec.json \
+  --image "docs/assets/军衔肩章(2026)·帅官三等·正投.png" --box 1273,187,1629,1076
+```
+
+**待作者输入**：参考图剪影 mask（白=人）或打光更亮的参考照 → 才能跑 IoU。
+
+**下一轮优先级**：
+1. 参考 mask 到手 → `fit_iou --ref-mask` 出 IoU 与 6 分位宽度差，按差值修肩线/摆围。
+2. 无 mask 时：改主图机位（3/4 已 1.95 m）、补肩袢与袖口金线、把 v2 图存 `build/preview/` 供作者过目。
+3. 帽冠偏高是头骨 1.86 的几何后果，除非改人设比例，不再调。
