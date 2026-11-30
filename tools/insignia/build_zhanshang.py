@@ -21,21 +21,21 @@ MM = 0.001
 PX = 52.0 / 320.0          # 1 设计像素 = 0.1625 mm
 
 # ---------------------------------------------------------------- 尺寸（mm）
-BOARD_W, BOARD_H, BOARD_T = 52.0, 110.0, 3.0
+BOARD_W, BOARD_H, BOARD_T = 52.0, 129.6, 3.0   # 2026-11-30：长 110 → 129.6（参考图宽高比 0.4011）
 BOARD_R = 6.0
-STAR_R = 18.0
-RING_R = 19.4             # 月桂环心半径：叶带内缘≈帅星尖，外缘≈0.84 板宽
+STAR_R = 16.2             # 0.31 板宽（参考图 R≈0.29–0.31W；旧 18.0 = 0.346W 偏大）
+RING_R = 16.8             # 月桂环心半径：叶带内缘贴帅星尖，外缘≈0.66 板宽
 BAR_DX = 11.1              # 杠心偏离板心（参考图：28.5% / 51% / 73.7% 板宽）
 BAR_W_NARROW = 3.35        # 两侧杠宽（参考图 10 px / 156 px）
 BAR_W_WIDE = 5.35          # 中间杠宽（参考图 16 px，明显比两侧宽）
-BAR_LEN = 100.0            # 杠长：上下各留 5 mm 黑边（参考图顶 5.0 / 底 4.8）
-BAR_RISE = 0.70            # 杠顶高出板面（扁平织带，不高浮雕状）
-EMBLEM_Z = 0.0        # 板心在原点：板 z ∈ [-55, +55]
-EMBLEM_Y = -1.78      # 帅星离板面（mm）：在杠(-0.56)、叶层(-1.65)、交叉枝之间
-WREATH_Y = -0.70      # 穗带中心：位于杠顶(-0.50)与叶层(-0.82)之间
+BAR_LEN = 119.6            # 杠长：上下各留 5 mm 黑边（随板长同步）
+BAR_RISE = 0.70            # 旧扁织带高度，搓绳杠不再使用
+EMBLEM_Z = 0.0        # 板心在原点：板 z ∈ [-64.8, +64.8]
+EMBLEM_Y = -1.45      # 帅星离板面（mm）：在搓绳杠(-1.00)、叶层(-1.35)之前
+WREATH_Y = -1.35      # 穗带中心：位于杠前(-1.00)与帅星立边(-1.80)之间
 
 GRAIN_L, GRAIN_W, GRAIN_DR = 36 * PX, 23 * PX, 4.4 * PX
-GOLD = (0.830, 0.575, 0.150, 1.0)
+GOLD = (0.720, 0.420, 0.100, 1.0)   # 压暗压绿：参考图金均值 (143,103,56)，旧值 G 偏高
 SILV = (0.700, 0.735, 0.775, 1.0)
 
 RANKS = [
@@ -84,9 +84,10 @@ def reset_scene():
     sc.render.image_settings.color_mode = "RGB"
     try:
         sc.view_settings.view_transform = "AgX"
-        sc.view_settings.look = "AgX - Medium High Contrast"
+        sc.view_settings.look = "AgX - Punchy"
     except Exception:
         sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = -0.15
     w = bpy.data.worlds.new("W")
     sc.world = w
     w.use_nodes = True
@@ -212,8 +213,8 @@ def mat_satin(wmap=None, name="satin"):
     m.use_nodes = True
     nt = m.node_tree
     b = nt.nodes["Principled BSDF"]
-    b.inputs["Base Color"].default_value = (0.0028, 0.0028, 0.0032, 1)
-    b.inputs["Roughness"].default_value = 0.62
+    b.inputs["Base Color"].default_value = (0.0045, 0.0043, 0.0040, 1)
+    b.inputs["Roughness"].default_value = 0.66
     b.inputs["Metallic"].default_value = 0.0
     if "Sheen Weight" in b.inputs:
         b.inputs["Sheen Weight"].default_value = 0.22
@@ -259,8 +260,8 @@ def mat_satin(wmap=None, name="satin"):
 
 
 def mat_gold():
-    return _base_mat("gold", GOLD, 1.0, 0.26, aniso=0.9,
-                     weave=("warp", 1300.0, 0.0), weave_strength=0.55,
+    return _base_mat("gold", GOLD, 1.0, 0.36, aniso=0.6,
+                     weave=("warp", 1300.0, 0.0), weave_strength=0.35,
                      tex_scale=1400.0)
 
 
@@ -271,7 +272,7 @@ def mat_silver():
 
 
 def mat_star():
-    m = _base_mat("gold_star", GOLD, 1.0, 0.20, aniso=0.9,
+    m = _base_mat("gold_star", GOLD, 1.0, 0.32, aniso=0.5,
                   weave=("warp", 7000.0, 0.0), weave_strength=0.10,
                   tex_scale=1800.0)
     nt = m.node_tree
@@ -291,7 +292,7 @@ def mat_star():
     nt.links.new(vor.outputs["Distance"], mix.inputs["Color1"])
     nt.links.new(noise.outputs["Fac"], mix.inputs["Color2"])
     bmp = nt.nodes.new("ShaderNodeBump")
-    bmp.inputs["Strength"].default_value = 0.28
+    bmp.inputs["Strength"].default_value = 0.18
     bmp.inputs["Distance"].default_value = 0.00022
     nt.links.new(mix.outputs["Color"], bmp.inputs["Height"])
     nt.links.new(bmp.outputs["Normal"], b.inputs["Normal"])
@@ -456,7 +457,7 @@ def rope(name, pts, radius, strand_r, pitch, mat, y=-0.25, strands=3, per_turn=1
 
 def make_board(mat):
     return prism("board", board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12),
-                 BOARD_T, 0.0, mat, bevel_mm=0.35)
+                 BOARD_T, 0.0, mat, bevel_mm=0.20)
 
 
 def _mesh_obj(name, verts, faces, mat, uv=None, smooth=True):
@@ -537,7 +538,7 @@ def braid_bar(name, width, z_bot, z_top, mat, x0=0.0, rise=BAR_RISE, pitch=2.05)
     return _mesh_obj(name, verts, faces, mat)
 
 
-def weave_nmap(name="weave_nmap", w=1024, h=2176, cw=2.2, pitch=0.62, amp=0.038, gain=0.50):
+def weave_nmap(name="weave_nmap", w=1024, h=2560, cw=1.15, pitch=0.36, amp=0.030, gain=0.42):
     """人字纹织物切空间法线贴图（覆盖整板 52×110 mm）。"""
     import numpy as np
     xs = (np.arange(w) + 0.5) / w * BOARD_W
@@ -575,7 +576,7 @@ def _row_span(poly, z):
     return (min(xs), max(xs)) if len(xs) >= 2 else None
 
 
-def field_panel(mat, inset=3.25, rows=132, cols=16, lift=0.10):
+def field_panel(mat, inset=3.25, rows=156, cols=16, lift=0.10):
     """板面编织区：逐行贴合轮廓的网格，平面 UV 供法线贴图取样。"""
     poly = inset_pts(board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12), inset)
     zs = [z for _, z in poly]
@@ -615,7 +616,7 @@ def weave_band(mat, width, z_bot, z_top, x0=0.0):
 
 
 
-def faceted_star(R, height, name="star", rim=0.45):
+def faceted_star(R, height, name="star", rim=0.35):
     """压铸帅星：0.45 mm 立边 + 中心起尖的 10 个三角刻面 + 背面平盖。"""
     me = bpy.data.meshes.new(name)
     bm = bmesh.new()
@@ -627,7 +628,7 @@ def faceted_star(R, height, name="star", rim=0.45):
         front.append(bm.verts.new((fr[0], -rm, fr[1])))
         back.append(bm.verts.new((fr[0], 0.0, fr[1])))
         b = math.radians(90 + i * 72 + 36)
-        ir = Rm * 0.382
+        ir = Rm * 0.32
         front.append(bm.verts.new((ir * math.cos(b), -rm, ir * math.sin(b))))
         back.append(bm.verts.new((ir * math.cos(b), 0.0, ir * math.sin(b))))
     n = len(front)
@@ -648,10 +649,10 @@ def faceted_star(R, height, name="star", rim=0.45):
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.shade_flat()
     bev = ob.modifiers.new("bev", "BEVEL")
-    bev.width = 0.16 * MM
+    bev.width = 0.04 * MM
     bev.segments = 2
     bev.limit_method = "ANGLE"
-    bev.angle_limit = math.radians(18.0)
+    bev.angle_limit = math.radians(35.0)
     bpy.ops.object.modifier_apply(modifier=bev.name)
     ob.select_set(False)
     return ob
@@ -776,7 +777,7 @@ def _branch(a_tip, sdir, base_obj, mats, R, leaf_y, leaf_l, leaf_w, rows, pitch,
             if t > 1.0:
                 continue
             a = a_tip + (a_end - a_tip) * t
-            curl = max(0.0, (0.13 - t) / 0.13)          # 枝尖 13% 外卷
+            curl = max(0.0, (0.04 - t) / 0.04)          # 枝尖 4% 外卷（旧 13% 会勾成钩）
             hh = ((i * 7919 + row * 104729) % 1000) / 1000.0
             r = R + dr + r_off + 1.05 * curl * curl + (hh - 0.5) * 0.24
             sp = splay + 12.0 * curl
@@ -821,10 +822,10 @@ def _branch(a_tip, sdir, base_obj, mats, R, leaf_y, leaf_l, leaf_w, rows, pitch,
     bpy.context.collection.objects.link(ob)
 
 
-def make_laurel(a0, a1, mats, R=RING_R, pitch=2.0, leaf_l=3.70, leaf_w=2.35,
-                leaf_t=0.21, leaf_y=-1.10, tail=4.6):
+def make_laurel(a0, a1, mats, R=RING_R, pitch=2.6, leaf_l=3.60, leaf_w=2.30,
+                leaf_t=0.20, leaf_y=-1.35, tail=4.6):
     """两根月桂枝拼成：各自从底端绕到自己的枝尖，底部两枝的光杆交叉成 X。"""
-    rows = ((1.85, 30.0, -10.0, -7.0), (-1.85, 15.0, -7.0, 6.0))
+    rows = ((1.70, 68.0, -10.0, -7.0), (-1.70, 45.0, -7.0, 6.0))
     base = _leaf_base("leaf_base", leaf_l, leaf_w, leaf_t, mats["gold"])
     base.location = (0.0, 0.0, -0.5)
     _branch(a0, 1.0, base, mats, R, leaf_y, leaf_l, leaf_w, rows, pitch,
@@ -841,13 +842,20 @@ def build_rank(rank, mats, offset_x):
     field_panel(mats["field"])
     outline = inset_pts(board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12), 1.9)
     rope("piping", outline + [outline[0]],
-         0.62, 0.40, 3.4, mats["satin"], y=0.0, per_turn=8, flat=0.60, thick=0.80)
+         0.70, 0.45, 3.0, mats[rank["border"]], y=0.0, per_turn=8, flat=0.60, thick=0.70)
     for k, which in enumerate(rank["bars"]):
         bx = (k - 1) * BAR_DX
         w = BAR_W_WIDE if k == 1 else BAR_W_NARROW
-        z_top = BOARD_H * 0.5 - 5.0 - 0.346 * abs(bx)   # 沿山形头斜边等距收头
-        braid_bar(f"bar{k}", w, -BOARD_H * 0.5 + 5.0, z_top, mats[which], x0=bx)
-    st = faceted_star(STAR_R, 1.6)
+        z_top = BOARD_H * 0.5 - 3.0 - 0.346 * abs(bx)   # 端头压进滚条下面，不露圆头
+        z_bot = -BOARD_H * 0.5 + 3.0
+        # 三股搓绳：股半径按杠宽 1/6.7，绳心半径 = 半宽 - 股半径；压扁到正面出挑 1 mm
+        sr = w / 4.6
+        rad = w * 0.5 - sr
+        flat = 0.75
+        depth = rad * flat + sr
+        rope(f"bar{k}", [(bx, z_bot), (bx, z_top)], rad, sr, 3.0,
+             mats[which], y=-(0.65 - depth), per_turn=14, flat=flat)
+    st = faceted_star(STAR_R, 0.70)
     st.data.materials.append(mats["star"])
     st.location = (0, EMBLEM_Y * MM, EMBLEM_Z * MM)
     if rank["wreath"]:
@@ -869,9 +877,9 @@ def setup_lights():
         bpy.context.collection.objects.link(o)
 
     area("key", (-0.13, -0.16, 0.15), (math.radians(48), 0, math.radians(-38)),
-         0.12, 6.2, (1.0, 0.92, 0.80))
+         0.12, 5.0, (1.0, 0.92, 0.80))
     area("fill", (0.17, -0.14, 0.00), (math.radians(90), 0, math.radians(52)),
-         0.26, 0.30, (0.74, 0.83, 1.0))
+         0.26, 0.85, (0.74, 0.83, 1.0))
     area("rim", (0.01, 0.09, 0.16), (math.radians(-62), 0, math.radians(8)),
          0.12, 2.0, (1.0, 0.88, 0.72))
     area("top", (0.0, -0.02, 0.22), (math.radians(6), 0, 0),
@@ -999,7 +1007,7 @@ def main():
     elif view == "hero":
         setup_camera("hero", cx=(0.0 if only else 0.072))
     else:
-        setup_camera("front", ortho=0.235)
+        setup_camera("front", ortho=0.280)
     if view == "hero":
         aspect = 1.34
     render(os.path.join(out, view + ".png"), res=res, samples=samples, aspect=aspect)
