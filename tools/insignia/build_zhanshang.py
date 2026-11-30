@@ -822,7 +822,7 @@ def _branch(a_tip, sdir, base_obj, mats, R, leaf_y, leaf_l, leaf_w, rows, pitch,
     bpy.context.collection.objects.link(ob)
 
 
-def make_laurel(a0, a1, mats, R=RING_R, pitch=2.6, leaf_l=3.60, leaf_w=2.30,
+def make_laurel(a0, a1, mats, R=RING_R, pitch=2.3, leaf_l=3.60, leaf_w=2.40,
                 leaf_t=0.20, leaf_y=-1.35, tail=4.6):
     """两根月桂枝拼成：各自从底端绕到自己的枝尖，底部两枝的光杆交叉成 X。"""
     rows = ((1.70, 68.0, -10.0, -7.0), (-1.70, 45.0, -7.0, 6.0))
@@ -842,7 +842,7 @@ def build_rank(rank, mats, offset_x):
     field_panel(mats["field"])
     outline = inset_pts(board_outline(BOARD_W, BOARD_H, BOARD_R, 9.0, 14.0, 12), 1.9)
     rope("piping", outline + [outline[0]],
-         0.70, 0.45, 3.0, mats[rank["border"]], y=0.0, per_turn=8, flat=0.60, thick=0.70)
+         0.70, 0.45, 3.0, mats["satin"], y=0.0, per_turn=8, flat=0.60, thick=0.70)
     for k, which in enumerate(rank["bars"]):
         bx = (k - 1) * BAR_DX
         w = BAR_W_WIDE if k == 1 else BAR_W_NARROW
@@ -851,7 +851,7 @@ def build_rank(rank, mats, offset_x):
         # 三股搓绳：股半径按杠宽 1/6.7，绳心半径 = 半宽 - 股半径；压扁到正面出挑 1 mm
         sr = w / 4.6
         rad = w * 0.5 - sr
-        flat = 0.75
+        flat = 0.38
         depth = rad * flat + sr
         rope(f"bar{k}", [(bx, z_bot), (bx, z_top)], rad, sr, 3.0,
              mats[which], y=-(0.65 - depth), per_turn=14, flat=flat)
