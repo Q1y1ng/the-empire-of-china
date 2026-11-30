@@ -43,6 +43,7 @@ RES = int(opts.get("res", 1100))
 SAMPLES = int(opts.get("samples", 32))
 OUT = opts.get("out", os.path.join(os.environ.get("TEMP", ROOT), "uniform_v2"))
 ONLY = opts.get("only", "")
+SILH = "--silhouette" in argv
 os.makedirs(OUT, exist_ok=True)
 
 # ------------------------------------------------------------------ 材质
@@ -571,6 +572,18 @@ SHOTS = [
     ("背面", (0, 6.0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("胸像", (0.62, -1.30, 1.52), (0, 0, 1.44), 90, 1.0),
 ]
+if SILH:
+    sc.render.engine = "BLENDER_WORKBENCH"
+    sc.display.shading.light = "FLAT"
+    sc.display.shading.color_type = "SINGLE"
+    sc.display.shading.single_color = (1, 1, 1)
+    sc.render.film_transparent = True
+    for _o in bpy.data.objects:
+        if _o.name.startswith("Plane"):
+            _o.hide_render = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+
 for name, loc, tgt, lens, ar in SHOTS:
     if ONLY and name not in ONLY:
         continue
@@ -584,7 +597,8 @@ for name, loc, tgt, lens, ar in SHOTS:
     look_at(CAM, tgt)
     sc.render.resolution_x = RES
     sc.render.resolution_y = int(RES / ar)
-    path = os.path.join(OUT, f"军礼服(2026)·元帅·v2·{name}.webp")
+    ext = "png" if SILH else "webp"
+    path = os.path.join(OUT, f"军礼服(2026)·元帅·v2·{name}.{ext}")
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("RENDER", name, flush=True)
