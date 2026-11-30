@@ -370,8 +370,8 @@ def build_sleeves():
         # 肩头补球，盖住袖窿切边
         bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1)
         ob = bpy.context.object
-        ob.scale = (0.080, 0.086, 0.060)
-        ob.location = (sx * 0.186, 0.004, 1.485)
+        ob.scale = (0.070, 0.072, 0.040)
+        ob.location = (sx * 0.188, 0.004, 1.500)
         ob.data.materials.append(M("coat"))
         ob.name = f"大氅·肩头{'L' if sx > 0 else 'R'}"
         bpy.ops.object.shade_smooth()
