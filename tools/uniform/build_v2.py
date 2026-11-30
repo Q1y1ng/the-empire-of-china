@@ -363,18 +363,11 @@ build_lapels()
 
 def build_sleeves():
     for sx in (1, -1):
-        path = [(sx * 0.185, 0.006, 1.500), (sx * 0.222, 0.016, 1.330),
-                (sx * 0.248, 0.030, 1.120), (sx * 0.262, 0.046, 0.905)]
-        radii = [0.086, 0.076, 0.066, 0.054]
+        path = [(sx * 0.180, 0.004, 1.518), (sx * 0.204, 0.010, 1.452),
+                (sx * 0.228, 0.020, 1.330), (sx * 0.250, 0.032, 1.120),
+                (sx * 0.262, 0.046, 0.905)]
+        radii = [0.100, 0.092, 0.080, 0.067, 0.054]
         tube(f"大氅·袖{'L' if sx > 0 else 'R'}", path, radii, "coat", n=28)
-        # 肩头补球，盖住袖窿切边
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=1)
-        ob = bpy.context.object
-        ob.scale = (0.070, 0.072, 0.040)
-        ob.location = (sx * 0.188, 0.004, 1.500)
-        ob.data.materials.append(M("coat"))
-        ob.name = f"大氅·肩头{'L' if sx > 0 else 'R'}"
-        bpy.ops.object.shade_smooth()
 
 
 build_sleeves()
@@ -470,11 +463,11 @@ def build_cap():
     inner, outer = [], []
     for k in range(n + 1):
         th = math.radians(th0 + (th1 - th0) * k / n)
-        inner.append((0.098 * math.cos(th), 0.108 * math.sin(th), 1.753))
-        outer.append((0.168 * math.cos(th), 0.178 * math.sin(th), 1.724))
+        inner.append((0.098 * math.cos(th), 0.108 * math.sin(th), 1.757))
+        outer.append((0.168 * math.cos(th), 0.178 * math.sin(th), 1.732))
     m = n + 1
     verts = inner + outer
-    verts += [(x, y, z - 0.005) for x, y, z in inner + outer]
+    verts += [(x, y, z - 0.009) for x, y, z in inner + outer]
     faces = []
     for k in range(n):
         faces.append((k, k + 1, m + k + 1, m + k))
