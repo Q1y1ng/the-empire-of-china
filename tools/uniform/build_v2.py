@@ -446,59 +446,49 @@ build_belt()
 
 # ------------------------------------------------------------------ 大檐帽（四件）
 def build_cap():
-    C = CAP2
-    cap_objs = []
-    # 帽墙
-    cap_objs.append(band("帽·墙", C["band_bottom"], C["band_top"],
-                         C["band_a"], C["band_b"], C["band_a"], C["band_b"], 0.006,
-                         "coat", n=64, exp=2.0))
-    # 红箍
-    cap_objs.append(band("帽·红箍", C["band_bottom"] - 0.001, C["band_bottom"] + 0.014,
-                         C["band_a"] + 0.001, C["band_b"] + 0.001,
-                         C["band_a"] + 0.001, C["band_b"] + 0.001, 0.004,
-                         "imperial_red", n=64, exp=2.0))
-    # 冠：圆台，顶部略外扩
-    crown = add_grid("帽·冠", [
-        ring(C["band_top"] - 0.012, C["band_a"], C["band_b"], 64, 2.0),
-        ring(C["band_top"] + 0.022, 0.102, 0.114, 64, 2.0),
-        ring(C["crown_top"] - 0.002, 0.106, 0.118, 64, 2.0),
-    ], "coat", closed=True)
-    cap_objs.append(crown)
-    # 平顶（单独一块，平直着色）
-    top = ring(C["crown_top"], 0.106, 0.118, 64, 2.0)
-    cap_objs.append(obj("帽·顶", top, [tuple(range(64))], "coat", smooth=False))
-    # 檐：前 100° 弧板
-    n = 40
-    th0, th1 = -140.0, -40.0
+    """大檐帽：帽墙 + 红箍 + 前低后高的斜冠 + 平顶 + 前檐（2026-11-30 重做）。"""
+    def cring(z, a, b, tilt=0.0, n=72):
+        pts = []
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            pts.append((a * math.cos(t), b * math.sin(t), z + tilt * math.sin(t)))
+        return pts
+
+    band("帽·墙", 1.755, 1.795, 0.098, 0.108, 0.098, 0.108, 0.006, "coat", n=72, exp=2.0)
+    band("帽·红箍", 1.753, 1.766, 0.101, 0.111, 0.101, 0.111, 0.004,
+         "imperial_red", n=72, exp=2.0)
+    rings = [cring(1.792, 0.098, 0.108, 0.000),
+             cring(1.814, 0.110, 0.122, 0.008),
+             cring(1.836, 0.124, 0.136, 0.014),
+             cring(1.850, 0.128, 0.140, 0.016)]
+    add_grid("帽·冠", rings, "coat", closed=True)
+    top = cring(1.850, 0.128, 0.140, 0.016)
+    obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False)
+    # 檐：前 104° 弧板，外伸 72 mm、下垂 28 mm
+    n = 48
+    th0, th1 = -142.0, -38.0
     inner, outer = [], []
-    for i in range(n + 1):
-        th = math.radians(th0 + (th1 - th0) * i / n)
-        inner.append((C["band_a"] * math.cos(th), C["band_b"] * math.sin(th),
-                      C["band_bottom"]))
-        outer.append(((C["band_a"] + C["visor_out"]) * math.cos(th),
-                      (C["band_b"] + C["visor_out"]) * math.sin(th),
-                      C["band_bottom"] - C["visor_drop"]))
-    verts = inner + outer
-    verts += [(x, y, z - C["visor_t"]) for x, y, z in inner + outer]
+    for k in range(n + 1):
+        th = math.radians(th0 + (th1 - th0) * k / n)
+        inner.append((0.098 * math.cos(th), 0.108 * math.sin(th), 1.753))
+        outer.append((0.168 * math.cos(th), 0.178 * math.sin(th), 1.724))
     m = n + 1
+    verts = inner + outer
+    verts += [(x, y, z - 0.005) for x, y, z in inner + outer]
     faces = []
-    for i in range(n):
-        faces.append((i, i + 1, m + i + 1, m + i))
-        faces.append((2 * m + i, 2 * m + i + 1, 3 * m + i + 1, 3 * m + i))
-        faces.append((m + i, m + i + 1, 3 * m + i + 1, 3 * m + i))
-        faces.append((i, 2 * m + i, 2 * m + i + 1, i + 1))
-    cap_objs.append(obj("帽·檐", verts, faces, "leather"))
+    for k in range(n):
+        faces.append((k, k + 1, m + k + 1, m + k))
+        faces.append((2 * m + k, 2 * m + k + 1, 3 * m + k + 1, 3 * m + k))
+        faces.append((m + k, m + k + 1, 3 * m + k + 1, 3 * m + k))
+        faces.append((k, 2 * m + k, 2 * m + k + 1, k + 1))
+    obj("帽·檐", verts, faces, "leather")
     # 金辫 + 帽徽
     pts = []
-    for i in range(25):
-        th = math.radians(-120 + 60 * i / 24)
-        pts.append(((C["band_a"] + 0.005) * math.cos(th),
-                    (C["band_b"] + 0.005) * math.sin(th), C["cord_z"]))
+    for k in range(25):
+        th = math.radians(-124 + 68 * k / 24)
+        pts.append((0.103 * math.cos(th), 0.113 * math.sin(th), 1.780))
     tube("帽·金辫", pts, [0.0022] * 25, "gold", n=8)
-    by = -(C["band_b"] + 0.004)
-    star("帽徽·星", (0, by - 0.004, C["badge_z"]), 0.020, "gold", depth=0.006)
-    # 整体前倾 6°
-    pass
+    star("帽徽·星", (0, -0.116, 1.783), 0.020, "gold", depth=0.006)
 
 
 build_cap()
