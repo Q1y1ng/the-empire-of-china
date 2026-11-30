@@ -460,15 +460,15 @@ def build_cap():
     obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False)
     # 檐：前 104° 弧板，外伸 72 mm、下垂 28 mm
     n = 48
-    th0, th1 = -142.0, -38.0
+    th0, th1 = -146.0, -34.0
     inner, outer = [], []
     for k in range(n + 1):
         th = math.radians(th0 + (th1 - th0) * k / n)
         inner.append((0.098 * math.cos(th), 0.108 * math.sin(th), 1.757))
-        outer.append((0.168 * math.cos(th), 0.178 * math.sin(th), 1.732))
+        outer.append((0.172 * math.cos(th), 0.182 * math.sin(th), 1.718))
     m = n + 1
     verts = inner + outer
-    verts += [(x, y, z - 0.009) for x, y, z in inner + outer]
+    verts += [(x, y, z - 0.013) for x, y, z in inner + outer]
     faces = []
     for k in range(n):
         faces.append((k, k + 1, m + k + 1, m + k))
