@@ -445,6 +445,34 @@ def build_belt():
 build_belt()
 
 
+def build_boards():
+    """肩章板：52×130 mm 黑底板 + 三道金杠 + 外端帅星，随肩坡外倾 26°。"""
+    for sx in (1, -1):
+        Mat = Matrix.Translation((sx * 0.150, 0.0, 1.556)) @ Matrix.Rotation(math.radians(sx * 26), 4, "Y")
+
+        def cube(name, dims, loc, matkey):
+            bpy.ops.mesh.primitive_cube_add(size=1)
+            ob = bpy.context.object
+            ob.scale = dims
+            ob.name = name
+            ob.data.materials.append(M(matkey))
+            ob.matrix_world = Mat @ Matrix.Translation(loc) @ Matrix.Diagonal((*dims, 1.0))
+            return ob
+
+        cube(f"肩章·板{sx}", (0.130, 0.052, 0.006), (0, 0, 0), "coat")
+        for k, (yy, ww) in enumerate(((-0.016, 0.0034), (0.0, 0.0054), (0.016, 0.0034))):
+            cube(f"肩章·杠{sx}{k}", (0.126, ww, 0.0075), (0, yy, 0.0), "gold")
+        # 外端帅星
+        bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.017, depth=0.004)
+        st = bpy.context.object
+        st.name = f"肩章·星{sx}"
+        st.data.materials.append(M("gold"))
+        st.matrix_world = Mat @ Matrix.Translation((sx * 0.045, 0, 0.008)) @ Matrix.Rotation(math.radians(-90), 4, "X")
+
+
+build_boards()
+
+
 # ------------------------------------------------------------------ 大檐帽（四件）
 def build_cap():
     """大檐帽：帽墙 + 红箍 + 前低后高的斜冠 + 平顶 + 前檐（2026-11-30 重做）。"""
