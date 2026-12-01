@@ -489,9 +489,9 @@ def build_cap():
     rings = [cring(1.793, 0.098, 0.108, 0.000),
              cring(1.830, 0.112, 0.124, 0.010),
              cring(1.858, 0.132, 0.146, 0.014),
-             cring(1.884, 0.150, 0.164, 0.022)]
+             cring(1.884, 0.150, 0.145, 0.014)]
     add_grid("帽·冠", rings, "coat", closed=True)
-    top = cring(1.884, 0.150, 0.164, 0.022)
+    top = cring(1.884, 0.150, 0.145, 0.014)
     obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False, recalc=False)
     # 檐：前 104° 弧板，外伸 72 mm、下垂 28 mm
     n = 48
