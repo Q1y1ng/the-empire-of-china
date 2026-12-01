@@ -275,7 +275,7 @@ def build_facing():
         pts = []
         for k in range(17):
             ang = FRONT - g * 1.70 + 3.4 * g * k / 16
-            aa, bb = a * 0.998, b * 0.998
+            aa, bb = a * 0.984, b * 0.984
             pts.append((aa * math.cos(ang), bb * math.sin(ang), z))
         rings.append(pts)
     add_grid("内襟", rings, "coat", closed=False)
@@ -284,30 +284,57 @@ def build_facing():
 build_facing()
 
 
+def build_shirt():
+    """V 口里的黑衬衫＋黑领带（参考照同款）：填掉两块「同材质背板」读成的空洞。
+
+    内襟退到 0.984 当挡板，衬衫在 0.996（更靠前），领带再前 4 mm。
+    """
+    zs = [1.578, 1.545, 1.505, 1.465, 1.425, 1.385, 1.345, 1.305]
+    rings = []
+    for z in zs:
+        a, b = D.coat_profile_at(z)
+        g = max(v_half_angle(z), math.radians(7)) * 1.08
+        pts = []
+        for k in range(21):
+            ang = FRONT - g + 2 * g * k / 20
+            pts.append((a * 0.996 * math.cos(ang), b * 0.996 * math.sin(ang), z))
+        rings.append(pts)
+    add_grid("衬衫", rings, "shirt", closed=False)
+    # 领带：三段中脊的窄条，从领口垂到驳点上方
+    rows = [(1.545, 0.011), (1.500, 0.017), (1.450, 0.021), (1.400, 0.018), (1.362, 0.007)]
+    verts, faces = [], []
+    for z, half in rows:
+        a, b = D.coat_profile_at(z)
+        y = -b * 0.992
+        verts += [(-half, y, z), (0.0, y - 0.005, z), (half, y, z)]
+    for r in range(len(rows) - 1):
+        base = r * 3
+        for c in range(2):
+            faces.append((base + c, base + c + 1, base + c + 4, base + c + 3))
+    obj("领带", verts, faces, "tie")
+    # 领结
+    box("领结", (0.0, -0.078, 1.560), (0.030, 0.014, 0.026), "tie", bevel=0.004)
+
+
+build_shirt()
+
+
 def build_collar():
-    """立领：底 1.50，后高 1.628、侧 1.60、前口 1.568；内半径贴颈 0.064。"""
+    """立领：贴颈建（颈圆心 y=−0.028，实测 z 1.59–1.61 中心 y −0.024~−0.033）。
+
+    旧版建在 y=0、内径 0.064，而颈段实宽到 0.095 —— 脖子是从领子里穿出来的。
+    """
     n = 48
+    cy, r_in, r_out = -0.028, 0.076, 0.098
     th0, th1 = -40.0, 220.0
-    rings_o, rings_i = [], []
-    for i in range(n + 1):
-        th = math.radians(th0 + (th1 - th0) * i / n)
-        u = (th0 + (th1 - th0) * i / n - th0) / (th1 - th0)
-        top = 1.596 + 0.052 * math.sin(math.pi * u) ** 0.7
-        ro, ri = 0.104, 0.074
-        rings_o.append((ro * math.cos(th), ro * math.sin(th), top))
-        rings_i.append((ri * math.cos(th), ri * math.sin(th), top))
-    # 上口环带 + 内外壁
-    verts = []
-    for z, rr in ((1.480, 0.104), (None, None)):
-        pass
     verts = []
     for k in range(n + 1):
         th = math.radians(th0 + (th1 - th0) * k / n)
         u = k / n
         top = 1.596 + 0.052 * math.sin(math.pi * u) ** 0.7
-        for rr in (0.082, 0.064):
-            verts.append((rr * math.cos(th), rr * math.sin(th), 1.480))
-            verts.append((rr * math.cos(th), rr * math.sin(th), top))
+        for rr in (r_out, r_in):
+            verts.append((rr * math.cos(th), cy + rr * math.sin(th), 1.480))
+            verts.append((rr * math.cos(th), cy + rr * math.sin(th), top))
     faces = []
     for k in range(n):
         b = k * 4
@@ -400,7 +427,7 @@ def build_head():
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     dele = [v for v in bm.verts
-            if v.co.z < 1.50 or (v.co.z < 1.60 and abs(v.co.x) > 0.095)]
+            if v.co.z < 1.520 or (v.co.z < 1.625 and abs(v.co.x) > 0.074)]
     bmesh.ops.delete(bm, geom=dele, context="VERTS")
     bm.to_mesh(ob.data)
     bm.free()
@@ -642,7 +669,7 @@ def setup():
 
 CAM = setup()
 SHOTS = [
-    ("四分之三", (2.30, -3.20, 1.95), (0, 0, 1.00), 82, 0.80),
+    ("四分之三", (2.30, -3.20, 1.95), (0, 0, 1.00), 78, 0.80),
     ("正面", (0, -6.0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("侧面", (6.0, 0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("背面", (0, 6.0, 0.95), (0, 0, 0.95), 0, 0.72),
