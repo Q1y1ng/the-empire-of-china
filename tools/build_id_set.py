@@ -131,9 +131,15 @@ def seal_svg(title, bottom, code, size=440):
 
 
 # ============================ 胸牌 ============================
-def badge_svg():
-    """金属胸牌 85.6x54mm：姓名/职务/编号三行主角，编号为 19 个等大方块。"""
-    W, H = 856, 540
+def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
+              grade="red", stars=4, grade_text="二 品",
+              caption="中央 · 国务院 · 办公厅 · 第 1 号",
+              seal_text="中华帝国中央组织部印制 · 继文十一年"):
+    """金属胸牌 856x430（2:1）：姓名/职务/编号主角，编号为 19 个等宽单元。"""
+    W, H = 856, 430
+    if seg is None:
+        seg = ["0", "0", "00", "00", "03", "01", "0001"]
+    digits = "".join(seg)
     s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="\'SimSun\',\'Songti SC\',serif">' % (W, H, W, H)]
     s.append("""<defs>
 <linearGradient id="metal" x1="0" y1="0" x2="0.55" y2="1">
@@ -152,11 +158,13 @@ def badge_svg():
   <stop offset="0.72" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6D1F"/>
 </linearGradient>
 <linearGradient id="redchip" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#E0263A"/><stop offset="0.45" stop-color="#C8102E"/>
-  <stop offset="1" stop-color="#8C0A1C"/>
+  <stop offset="0" stop-color="#E0263A"/><stop offset="0.45" stop-color="#C8102E"/><stop offset="1" stop-color="#8C0A1C"/>
 </linearGradient>
-<linearGradient id="digitchip" x1="0" y1="0" x2="0" y2="1">
-  <stop offset="0" stop-color="#1A202B"/><stop offset="0.5" stop-color="#0B0F16"/><stop offset="1" stop-color="#1C222E"/>
+<linearGradient id="goldchip" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#F5DF9A"/><stop offset="0.45" stop-color="#D9B44A"/><stop offset="1" stop-color="#99741E"/>
+</linearGradient>
+<linearGradient id="silverchip" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#E9ECF0"/><stop offset="0.45" stop-color="#BFC5CE"/><stop offset="1" stop-color="#868D99"/>
 </linearGradient>
 <linearGradient id="namefade" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F2ECDC"/><stop offset="1" stop-color="#CFC6AE"/>
@@ -165,47 +173,48 @@ def badge_svg():
   <rect width="9" height="1" fill="#FFFFFF" opacity="0.035"/>
 </pattern>
 <filter id="engrave" x="-10%" y="-10%" width="120%" height="120%">
-  <feDropShadow dx="0" dy="1.3" stdDeviation="0.4" flood-color="#000" flood-opacity="0.6"/>
+  <feDropShadow dx="0" dy="1.2" stdDeviation="0.4" flood-color="#000" flood-opacity="0.6"/>
 </filter>
 </defs>""")
     s.append('<rect width="%d" height="%d" rx="10" fill="url(#metal)"/>' % (W, H))
     s.append('<rect width="%d" height="%d" rx="10" fill="url(#brush)"/>' % (W, H))
     s.append('<rect width="%d" height="%d" rx="10" fill="url(#sheen)"/>' % (W, H))
-    s.append('<rect x="16" y="16" width="%d" height="%d" rx="7" fill="none" stroke="url(#gold)" stroke-width="3"/>' % (W - 32, H - 32))
-    s.append('<rect x="24" y="24" width="%d" height="%d" rx="5" fill="none" stroke="#C9A227" stroke-width="0.7" opacity="0.75"/>' % (W - 48, H - 48))
+    s.append('<rect x="14" y="14" width="%d" height="%d" rx="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>' % (W - 28, H - 28))
+    s.append('<rect x="21" y="21" width="%d" height="%d" rx="5" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.75"/>' % (W - 42, H - 42))
     # 挂绳孔
-    s.append('<rect x="428" y="30" width="60" height="13" rx="6.5" fill="#0B0E14" stroke="#C9A227" stroke-width="1"/>')
-    s.append('<rect x="431" y="33" width="54" height="7" rx="3.5" fill="#05070A"/>')
-    # 顶栏：红底国徽 + 小标题
-    s.append('<circle cx="78" cy="74" r="31" fill="#6E0A12" stroke="url(#gold)" stroke-width="1.6"/>')
-    s.append(emblem_gold(78, 74, 29))
-    s.append('<text x="126" y="68" font-size="21" letter-spacing="1.5" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" font-weight="bold">中华帝国政府公职人员工作证</text>')
-    s.append('<text x="128" y="88" font-size="9" letter-spacing="3.5" fill="#8A7A5A">GOVERNMENT SERVICE IDENTITY CARD</text>')
-    s.append('<line x1="56" y1="108" x2="800" y2="108" stroke="url(#gold)" stroke-width="1" opacity="0.8"/>')
+    s.append('<rect x="428" y="24" width="56" height="12" rx="6" fill="#0B0E14" stroke="#C9A227" stroke-width="1"/>')
+    s.append('<rect x="431" y="27" width="50" height="6" rx="3" fill="#05070A"/>')
+    # 顶栏
+    s.append('<circle cx="70" cy="60" r="25" fill="#6E0A12" stroke="url(#gold)" stroke-width="1.5"/>')
+    s.append(emblem_gold(70, 60, 23))
+    s.append('<text x="110" y="55" font-size="19" letter-spacing="1.2" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" font-weight="bold">中华帝国政府公职人员工作证</text>')
+    s.append('<text x="112" y="73" font-size="8" letter-spacing="3" fill="#8A7A5A">GOVERNMENT SERVICE IDENTITY CARD</text>')
+    s.append('<line x1="48" y1="92" x2="808" y2="92" stroke="url(#gold)" stroke-width="0.9" opacity="0.8"/>')
     # 姓名（主角）
-    s.append('<text x="56" y="212" font-size="80" letter-spacing="12" fill="url(#namefade)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#engrave)">张承文</text>')
-    # 职务（次主角）
-    s.append('<text x="60" y="268" font-size="36" letter-spacing="4" fill="#D6D0BE" filter="url(#engrave)">国务院办公厅主任</text>')
-    # 编号：19 个等大方块（14 数字 + 5 品级）
-    s.append('<text x="56" y="318" font-size="10.5" letter-spacing="4" fill="#B8A878">工 作 证 编 号</text>')
-    cw, gap = 37.0, 3.5
+    s.append('<text x="48" y="166" font-size="66" letter-spacing="10" fill="url(#namefade)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#engrave)">%s</text>' % name)
+    # 职务
+    s.append('<text x="52" y="212" font-size="29" letter-spacing="3" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
+    # 编号：19 个等宽单元
+    s.append('<text x="48" y="256" font-size="10" letter-spacing="3.5" fill="#B8A878">工 作 证 编 号</text>')
+    cw, gap = 35.0, 3.2
     x0 = (W - (19 * cw + 18 * gap)) / 2.0
-    y0 = 332.0
-    digits = "00000003010001"
+    y0 = 268.0
     for i in range(14):
         gx = x0 + i * (cw + gap)
-        s.append('<text x="%.1f" y="%.1f" font-size="33" fill="#F6F1E6" text-anchor="middle" font-family="\'Consolas\',\'Courier New\',monospace" filter="url(#engrave)">%s</text>' % (gx + cw / 2, y0 + cw * 0.70, digits[i]))
+        s.append('<text x="%.1f" y="%.1f" font-size="30" fill="#F6F1E6" text-anchor="middle" font-family="\'Consolas\',\'Courier New\',monospace" filter="url(#engrave)">%s</text>' % (gx + cw / 2, y0 + cw * 0.70, digits[i]))
+    fills = {"red": "url(#redchip)", "gold": "url(#goldchip)", "silver": "url(#silverchip)"}
+    star_colors = {"red": "#F7D060", "gold": "#E0263A", "silver": "#F7D060"}
     for i in range(5):
         gx = x0 + (14 + i) * (cw + gap)
-        s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="url(#redchip)" stroke="url(#gold)" stroke-width="1.8"/>' % (gx, y0, cw, cw))
-        s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.9" opacity="0.28"/>' % (gx + 4, y0 + 3.5, gx + cw - 4, y0 + 3.5))
-        if i >= 1:   # 二品：第 1 格纯红，后四格各一金星
-            s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(gx + cw / 2, y0 + cw / 2, 10.6))
-    s.append('<text x="56" y="402" font-size="11" letter-spacing="3" fill="#8A7A5A">中央 · 国务院 · 办公厅 · 第 1 号</text>')
+        s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="%s" stroke="url(#gold)" stroke-width="1.6"/>' % (gx, y0, cw, cw, fills.get(grade, "url(#redchip)")))
+        s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.8" opacity="0.24"/>' % (gx + 3.5, y0 + 3.5, gx + cw - 3.5, y0 + 3.5))
+        if i >= 5 - stars:
+            s.append('<polygon points="%s" fill="%s" stroke="#6B5210" stroke-width="0.5"/>' % (star(gx + cw / 2, y0 + cw / 2, 9.8), star_colors.get(grade, "#F7D060")))
+    s.append('<text x="48" y="334" font-size="10.5" letter-spacing="2.5" fill="#8A7A5A">%s</text>' % caption)
     # 底部
-    s.append('<line x1="56" y1="470" x2="800" y2="470" stroke="url(#gold)" stroke-width="0.9" opacity="0.7"/>')
-    s.append('<text x="56" y="500" font-size="12" letter-spacing="2" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
-    s.append('<text x="800" y="500" font-size="22" letter-spacing="5" fill="url(#gold)" text-anchor="end">二 品</text>')
+    s.append('<line x1="48" y1="376" x2="808" y2="376" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
+    s.append('<text x="48" y="404" font-size="11.5" letter-spacing="1.8" fill="#8A7A5A">%s</text>' % seal_text)
+    s.append('<text x="808" y="404" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append("</svg>")
     return "".join(s)
 
@@ -304,6 +313,88 @@ def cert_svg():
     return "".join(s)
 
 
+# ============================ 持证须知 ============================
+NOTICE_ITEMS = [
+    "一、本证为公职人员身份凭证，限本人使用，不得转借。",
+    "二、不得涂改、抵押、伪造、冒用，违者依律究办。",
+    "三、调任、离岗、退休、开除，三十日内缴回本证。",
+    "四、遗失即挂失登报作废，补发另收工本费。",
+    "五、本证所载品级为待遇等位，不构成职权凭证。",
+    "六、出入宫城、国家机关、军事要地，与身份证并用。",
+    "七、有效期五年，期满前三个月换发。",
+    "八、本须知与《公职人员证件管理办法》同效。",
+]
+
+
+def notice_content():
+    s = []
+    s.append('<rect x="20" y="20" width="680" height="1040" rx="10" fill="#FBF7EC" stroke="#B08D3C" stroke-width="1.6"/>')
+    s.append('<rect x="34" y="34" width="652" height="1012" rx="6" fill="none" stroke="#C9A227" stroke-width="0.8"/>')
+    s.append('<text x="360" y="176" font-size="46" letter-spacing="14" fill="#7A0E14" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" text-anchor="middle">持 证 须 知</text>')
+    s.append('<line x1="250" y1="204" x2="470" y2="204" stroke="#C9A227" stroke-width="1.2"/>')
+    s.append('<polygon points="%s" fill="#C9A227"/>' % star(360, 204, 7))
+    y = 300
+    for item in NOTICE_ITEMS:
+        s.append('<text x="104" y="%d" font-size="21" letter-spacing="1" fill="#2A2A2A">%s</text>' % (y, item))
+        y += 76
+    s.append('<line x1="104" y1="930" x2="616" y2="930" stroke="#C9A227" stroke-width="0.8" opacity="0.8"/>')
+    s.append('<text x="360" y="984" font-size="17" letter-spacing="4" fill="#7A0E14" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" text-anchor="middle">中华帝国中央组织部</text>')
+    s.append('<text x="360" y="1012" font-size="11" letter-spacing="2" fill="#9A8A6A" text-anchor="middle">继文十一年十二月　核定</text>')
+    return "".join(s)
+
+
+def notice_svg():
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1080" viewBox="0 0 720 1080" font-family="\'SimSun\',\'Songti SC\',serif">']
+    s.append('<rect width="720" height="1080" fill="#DCD3BE"/>')
+    s.append(notice_content())
+    s.append('</svg>')
+    return "".join(s)
+
+
+def cover_spread_svg():
+    W, H = 1440, 1080
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="\'SimSun\',\'Songti SC\',serif">' % (W, H, W, H)]
+    s.append("""<defs>
+<linearGradient id="leather" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#8E1A1E"/><stop offset="0.45" stop-color="#7A1218"/>
+  <stop offset="0.72" stop-color="#6A0E14"/><stop offset="1" stop-color="#4E080D"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FBEDBE"/><stop offset="0.38" stop-color="#E3C05A"/>
+  <stop offset="0.66" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6D1F"/>
+</linearGradient>
+<pattern id="leathertex" width="7" height="7" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2.5" r="0.9" fill="#000000" opacity="0.10"/>
+  <circle cx="5.5" cy="5" r="0.7" fill="#000000" opacity="0.08"/>
+</pattern>
+<filter id="emboss2" x="-15%" y="-15%" width="130%" height="130%">
+  <feDropShadow dx="0" dy="2" stdDeviation="1" flood-color="#2A0508" flood-opacity="0.85"/>
+</filter>
+</defs>""")
+    # 左页：封皮内侧
+    s.append('<g>')
+    s.append('<rect x="0" y="0" width="720" height="1080" fill="url(#leather)"/>')
+    s.append('<rect x="0" y="0" width="720" height="1080" fill="url(#leathertex)"/>')
+    s.append('<rect x="46" y="46" width="628" height="988" rx="3" fill="none" stroke="url(#gold)" stroke-width="2.4" filter="url(#emboss2)"/>')
+    s.append('<rect x="56" y="56" width="608" height="968" rx="2" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.8"/>')
+    s.append(emblem_gold(360, 300, 86, "#E3C05A", 1.2))
+    s.append('<text x="360" y="470" text-anchor="middle" font-size="40" letter-spacing="16" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#emboss2)">中华帝国</text>')
+    s.append('<text x="360" y="556" text-anchor="middle" font-size="46" letter-spacing="6" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" font-weight="bold" filter="url(#emboss2)">政府公职人员工作证</text>')
+    s.append('<line x1="250" y1="610" x2="470" y2="610" stroke="url(#gold)" stroke-width="1.2" opacity="0.9"/>')
+    s.append('<polygon points="%s" fill="url(#gold)" filter="url(#emboss2)"/>' % star(360, 610, 8))
+    s.append('<text x="360" y="960" text-anchor="middle" font-size="22" letter-spacing="7" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#emboss2)">中央组织部制</text>')
+    s.append('</g>')
+    # 右页：须知
+    s.append('<g transform="translate(720,0)">')
+    s.append(notice_content())
+    s.append('</g>')
+    # 书脊
+    s.append('<rect x="708" y="0" width="24" height="1080" fill="#000000" opacity="0.18"/>')
+    s.append('<rect x="714" y="0" width="3" height="1080" fill="#000000" opacity="0.30"/>')
+    s.append('</svg>')
+    return "".join(s)
+
+
 # ============================ 封皮 ============================
 def cover_svg():
     W, H = 720, 1000
@@ -362,8 +453,14 @@ def main():
         "公章-中央政治委员会.svg": seal_svg("中华帝国中央政治委员会", "", "政字第 001 号"),
         "公章-中央组织部.svg": seal_svg("中华帝国中央组织部", "", "组字第 007 号"),
         "胸牌.svg": badge_svg(),
+        "胸牌-潍坊市长.svg": badge_svg(name="李承业", post="潍坊市市长",
+                                      seg=["5", "3", "02", "00", "01", "01", "0001"],
+                                      grade="gold", stars=4, grade_text="七 品",
+                                      caption="华北州 · 山东省 · 潍坊市 · 第 1 号"),
         "证书.svg": cert_svg(),
+        "证书-须知.svg": notice_svg(),
         "封皮.svg": cover_svg(),
+        "封皮-展开.svg": cover_spread_svg(),
     }
     for name, text in files.items():
         p = os.path.join(OUT_DIR, name)
