@@ -23,10 +23,10 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import uniform_data as D  # noqa: E402
 
-CAP2 = dict(band_bottom=1.752, band_top=1.792, band_a=0.094, band_b=0.112, cy=-0.050,
-            crown_top=1.874, crown_a=0.106, crown_b=0.117,
-            visor_out=0.066, visor_drop=0.032, visor_t=0.012,
-            cord_z=1.794, badge_z=1.772, tilt=-0.012)
+CAP2 = dict(band_bottom=1.760, band_top=1.796, band_a=0.094, band_b=0.112, cy=-0.050,
+            crown_top=1.878, crown_a=0.106, crown_b=0.117,
+            visor_out=0.066, visor_drop=0.022, visor_t=0.012,
+            cord_z=1.798, badge_z=1.778, tilt=-0.012)
 
 sc = bpy.context.scene
 col = sc.collection
@@ -394,6 +394,26 @@ def build_lapels():
 build_lapels()
 
 
+def build_v_trim():
+    """前襟 V 口金边：驳领内缘沿 V 切口走一道金绳（概念图同款，模型此前完全没有）。
+
+    坐标直接取驳领内缘那条线（a·sin g, −b·cos g），外推 1.5 mm 免得埋进衣面。
+    """
+    zs = (1.584, 1.560, 1.520, 1.470, 1.420, 1.370, 1.330, 1.312)
+    for sx in (1, -1):
+        pts, radii = [], []
+        for z in zs:
+            a, b = D.coat_profile_at(z)
+            g = v_half_angle(z)
+            pts.append((sx * (a * math.sin(g) + 0.0015),
+                        -b * math.cos(g) - 0.0022, z))
+            radii.append(0.0034)
+        tube(f"前襟金边{sx}", pts, radii, "gold_soft", n=8)
+
+
+build_v_trim()
+
+
 def build_sleeves():
     for sx in (1, -1):
         # 依据「礼服·大白底」剪影：袖子须垂放，不得外撇（旧值外缘 0.316，参考 0.262）
@@ -599,9 +619,9 @@ if not NOCAP:
 def build_gloves():
     """白手套：从袖口内伸出的连指手形（旧版是 60×44×124 mm 的蛋）。"""
     for sx, tag in ((1, "L"), (-1, "R")):
-        path = [(sx * 0.207, 0.044, 0.918), (sx * 0.208, 0.046, 0.880),
-                (sx * 0.208, 0.048, 0.845), (sx * 0.206, 0.046, 0.812)]
-        tube(f"手套{tag}", path, [0.026, 0.030, 0.029, 0.014], "glove", n=18)
+        path = [(sx * 0.207, 0.044, 0.918), (sx * 0.208, 0.040, 0.876),
+                (sx * 0.206, 0.036, 0.836), (sx * 0.202, 0.032, 0.796)]
+        tube(f"手套{tag}", path, [0.026, 0.031, 0.030, 0.015], "glove", n=18)
 
 
 build_gloves()
