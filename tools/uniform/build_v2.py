@@ -145,8 +145,11 @@ def tube(name, path, radii, matkey, n=20, cap0=True, cap1=True):
             ref = Vector((0, 0, 1))
         u = t.cross(ref).normalized()
         v = u.cross(t).normalized()
-        rings.append([tuple(p + u * (r * math.cos(2 * math.pi * i / n))
-                            + v * (r * math.sin(2 * math.pi * i / n))) for i in range(n)])
+        ring_pts = []
+        for i in range(n):
+            q = p + u * (r * math.cos(2 * math.pi * i / n)) + v * (r * math.sin(2 * math.pi * i / n))
+            ring_pts.append((q.x, p.y + (q.y - p.y) * 0.84, q.z))
+        rings.append(ring_pts)
     ob = add_grid(name, rings, matkey, closed=True)
     if cap0 or cap1:
         import bmesh
