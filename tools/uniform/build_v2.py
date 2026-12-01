@@ -23,10 +23,10 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import uniform_data as D  # noqa: E402
 
-CAP2 = dict(band_bottom=1.760, band_top=1.790, band_a=0.094, band_b=0.112, cy=-0.050,
-            crown_top=1.868, crown_a=0.128, crown_b=0.140,
-            visor_out=0.070, visor_drop=0.018, visor_t=0.013,
-            cord_z=1.7635, badge_z=1.781, tilt=-0.008)
+CAP2 = dict(band_bottom=1.762, band_top=1.790, band_a=0.094, band_b=0.112, cy=-0.050,
+            crown_top=1.870, crown_a=0.131, crown_b=0.143,
+            visor_out=0.064, visor_drop=0.022, visor_t=0.013,
+            cord_z=1.7645, badge_z=1.779, tilt=-0.008)
 
 sc = bpy.context.scene
 col = sc.collection
@@ -574,19 +574,21 @@ def build_cap():
          K["band_a"], K["band_b"], 0.005, "imperial_red", n=72, exp=2.0, cy=cy)
     # 冠：解放军 07 式大檐帽的冠 —— 先近垂直、再明显外扩，顶盖是大平盘。
     # 宽 ≈ 帽墙 ×1.32（24.8 cm），整帽高 11.8 cm；比一战式高筒帽矮得多、宽得多。
-    # 冠：解放军 07 式 —— 侧壁外鼓、最宽处在靠近顶端再微微回收，顶盖是圆钝的宽盘（蘑菇形）。
-    # 直壁＋硬平顶会读成高筒礼帽，这是前两版的问题。
-    rings = [cring(K["band_top"] - 0.002, K["band_a"], K["band_b"], K["tilt"] * 0.2),
-             cring(1.802, K["band_a"] + 0.010, K["band_b"] + 0.010, K["tilt"] * 0.4),
-             cring(1.816, K["band_a"] + 0.022, K["band_b"] + 0.020, K["tilt"] * 0.6),
-             cring(1.832, K["band_a"] + 0.031, K["band_b"] + 0.026, K["tilt"] * 0.78),
-             cring(1.848, K["band_a"] + 0.035, K["band_b"] + 0.029, K["tilt"] * 0.9),
-             cring(1.860, K["band_a"] + 0.034, K["band_b"] + 0.028, K["tilt"]),
-             cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])]
+    # 冠：解放军 07 式 —— 宽穹顶。帽顶下缘先挑出一圈硬檐，侧壁外鼓到最宽（≈帽墙 ×1.35），
+    # 再**收进去圆成顶**。锥台＋平板顶会读成水桶，这是并排比对参照图后确认的差别。
+    rings = [cring(K["band_top"] - 0.001, K["band_a"] + 0.014, K["band_b"] + 0.013, K["tilt"] * 0.15),
+             cring(1.796, K["band_a"] + 0.024, K["band_b"] + 0.021, K["tilt"] * 0.35),
+             cring(1.806, K["band_a"] + 0.031, K["band_b"] + 0.027, K["tilt"] * 0.55),
+             cring(1.818, K["band_a"] + 0.035, K["band_b"] + 0.030, K["tilt"] * 0.70),
+             cring(1.834, K["band_a"] + 0.037, K["band_b"] + 0.031, K["tilt"] * 0.85),
+             cring(1.848, K["band_a"] + 0.036, K["band_b"] + 0.030, K["tilt"] * 0.93),
+             cring(1.860, K["band_a"] + 0.030, K["band_b"] + 0.025, K["tilt"] * 0.97),
+             cring(K["crown_top"], K["band_a"] + 0.014, K["band_b"] + 0.007, K["tilt"])]
     add_grid("帽·冠", rings, "coat", closed=True)
-    # 顶盖做成浅穹顶（解放军帽顶是圆钝的宽盘，硬边平板会读成礼帽）
-    top = cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])
-    verts = top + [(0.0, cy, K["crown_top"] + 0.007)]
+    # 顶盖：接最上一环（半宽 0.108/0.119）铺成扁平台面，中央微隆（半径须与末环一致，否则留缝）
+    ta, tb = K["band_a"] + 0.014, K["band_b"] + 0.007
+    top = cring(K["crown_top"], ta, tb, K["tilt"])
+    verts = top + [(0.0, cy, K["crown_top"] + 0.005)]
     ci = len(verts) - 1
     faces = [(ci, i, (i + 1) % len(top)) for i in range(len(top))]
     obj("帽·顶", verts, faces, "coat", smooth=True, recalc=False)
@@ -631,7 +633,7 @@ def build_cap():
         _o.scale = (1.0, 1.0, 0.62)
         _o.data.materials.append(M("gold_soft"))
         _o.name = f"帽·风带扣{'L' if sx > 0 else 'R'}"
-    star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.022, "gold_soft", depth=0.007)
+    star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.028, "gold_soft", depth=0.008)
 
 
 if not NOCAP:
