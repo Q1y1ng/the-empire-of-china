@@ -29,7 +29,8 @@ for _i in range(0, len(_argv) - 1, 2):
 ARM_DROP_DEG = float(_opts.get("arm", 30.0))
 ARM2_DEG = float(_opts.get("arm2", 12.0))   # 前臂再收的量
 LEG_IN_DEG = float(_opts.get("leg", 7.0))
-HEAD_SCALE = float(_opts.get("headscale", 1.00))       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
+HEAD_SCALE = float(_opts.get("headscale", 1.00))
+NECK_SCALE = float(_opts.get("neckscale", 1.00))   # 拉长颈骨 → 抬高头、下移肩线的相对位置       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -97,6 +98,13 @@ if rig:
             R = Matrix.Rotation(math.radians(LEG_IN_DEG * sign), 4, "Y")
             pb.matrix = Matrix.Translation(piv) @ R @ Matrix.Translation(-piv) @ pb.matrix
             bpy.context.view_layer.update()
+    if abs(NECK_SCALE - 1.0) > 1e-6:
+        for bn in ("neck01", "neck02"):
+            nb = rig.pose.bones.get(bn)
+            if nb:
+                nb.scale = (1.0, NECK_SCALE, 1.0)   # 骨骼局部 Y 轴＝骨长方向
+        bpy.context.view_layer.update()
+        print("neck scaled x%.3f" % NECK_SCALE)
     if abs(HEAD_SCALE - 1.0) > 1e-6:
         hb = rig.pose.bones.get("head")
         if hb:
