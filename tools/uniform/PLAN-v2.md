@@ -148,6 +148,8 @@ py -3 tools/audit/ref_spec.py --spec tools/insignia/ref_spec.json \
 
 **待作者输入**：参考图剪影 mask（白=人）或打光更亮的参考照 → 才能跑 IoU。
 
+**已补**：袖口三道金线（0.962/0.938/0.914，半径 0.059），与参考图一致；肩袢（肩章板）未做。
+
 **下一轮优先级**：
 1. 参考 mask 到手 → `fit_iou --ref-mask` 出 IoU 与 6 分位宽度差，按差值修肩线/摆围。
 2. 无 mask 时：改主图机位（3/4 已 1.95 m）、补肩袢与袖口金线、把 v2 图存 `build/preview/` 供作者过目。

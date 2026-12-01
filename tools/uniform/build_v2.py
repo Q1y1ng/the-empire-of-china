@@ -370,6 +370,12 @@ def build_sleeves():
                 (sx * 0.262, 0.046, 0.905)]
         radii = [0.100, 0.092, 0.080, 0.067, 0.054]
         tube(f"大氅·袖{'L' if sx > 0 else 'R'}", path, radii, "coat", n=28)
+        # 袖口金线三道（参考图：帅官袖口三杠）
+        for _k, _z in enumerate((0.962, 0.938, 0.914)):
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.059, depth=0.007, location=(sx * 0.260, 0.045, _z))
+            _o = bpy.context.object
+            _o.data.materials.append(M("gold"))
+            _o.name = f"袖口金线{sx}{_k}"
 
 
 build_sleeves()
