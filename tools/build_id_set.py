@@ -447,6 +447,48 @@ def cover_svg():
     return "".join(s)
 
 
+def cover_back_svg():
+    """封底：与前封面配对，深红仿皮 + 金框 + 小国徽 + 「金瓯永固」。"""
+    W, H = 720, 1000
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="\'SimSun\',\'Songti SC\',serif">' % (W, H, W, H)]
+    s.append("""<defs>
+<linearGradient id="leather" x1="0" y1="0" x2="0.6" y2="1">
+  <stop offset="0" stop-color="#8E1A1E"/><stop offset="0.45" stop-color="#7A1218"/>
+  <stop offset="0.72" stop-color="#6A0E14"/><stop offset="1" stop-color="#4E080D"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FBEDBE"/><stop offset="0.38" stop-color="#E3C05A"/>
+  <stop offset="0.66" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6D1F"/>
+</linearGradient>
+<pattern id="leathertex" width="7" height="7" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2.5" r="0.9" fill="#000000" opacity="0.10"/>
+  <circle cx="5.5" cy="5" r="0.7" fill="#000000" opacity="0.08"/>
+</pattern>
+<filter id="emboss" x="-15%" y="-15%" width="130%" height="130%">
+  <feDropShadow dx="0" dy="2.2" stdDeviation="1.1" flood-color="#2A0508" flood-opacity="0.85"/>
+</filter>
+</defs>""")
+    s.append('<rect width="%d" height="%d" rx="8" fill="url(#leather)"/>' % (W, H))
+    s.append('<rect width="%d" height="%d" rx="8" fill="url(#leathertex)"/>' % (W, H))
+    s.append('<rect x="0" y="0" width="34" height="%d" fill="#000000" opacity="0.22"/>' % H)
+    s.append('<rect x="34" y="0" width="6" height="%d" fill="#000000" opacity="0.10"/>' % H)
+    s.append('<rect x="52" y="52" width="616" height="896" rx="3" fill="none" stroke="url(#gold)" stroke-width="2.6" filter="url(#emboss)"/>')
+    s.append('<rect x="62" y="62" width="596" height="876" rx="2" fill="none" stroke="#C9A227" stroke-width="0.8" opacity="0.8"/>')
+    # 小国徽
+    s.append('<g filter="url(#emboss)">%s</g>' % emblem_gold(360, 330, 78, "#E3C05A", 1.2))
+    # 金瓯永固
+    s.append('<text x="360" y="520" text-anchor="middle" font-size="34" letter-spacing="16" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#emboss)">金瓯永固</text>')
+    s.append('<line x1="250" y1="560" x2="470" y2="560" stroke="url(#gold)" stroke-width="1" opacity="0.85"/>')
+    s.append('<polygon points="%s" fill="url(#gold)" filter="url(#emboss)"/>' % star(360, 560, 8))
+    # 底部
+    s.append('<text x="360" y="906" text-anchor="middle" font-size="20" letter-spacing="6" fill="url(#gold)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#emboss)">中华帝国中央组织部制</text>')
+    # 四角饰
+    for dx, dy, sx, sy in ((70, 70, 1, 1), (650, 70, -1, 1), (70, 930, 1, -1), (650, 930, -1, -1)):
+        s.append('<path d="M%d %d h%d v%d" fill="none" stroke="url(#gold)" stroke-width="2" opacity="0.9"/>' % (dx, dy, 30 * sx, 30 * sy))
+    s.append("</svg>")
+    return "".join(s)
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     files = {
@@ -461,6 +503,7 @@ def main():
         "证书-须知.svg": notice_svg(),
         "封皮.svg": cover_svg(),
         "封皮-展开.svg": cover_spread_svg(),
+        "封底.svg": cover_back_svg(),
     }
     for name, text in files.items():
         p = os.path.join(OUT_DIR, name)
