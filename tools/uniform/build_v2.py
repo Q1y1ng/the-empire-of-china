@@ -23,10 +23,10 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import uniform_data as D  # noqa: E402
 
-CAP2 = dict(band_bottom=1.766, band_top=1.806, band_a=0.098, band_b=0.110,
-            crown_top=1.884, crown_a=0.104, crown_b=0.116,
-            visor_out=0.070, visor_drop=0.026, visor_t=0.005,
-            cord_z=1.782, bar_top=1.784, badge_z=1.792)
+CAP2 = dict(band_bottom=1.752, band_top=1.792, band_a=0.094, band_b=0.112, cy=-0.050,
+            crown_top=1.874, crown_a=0.106, crown_b=0.117,
+            visor_out=0.066, visor_drop=0.032, visor_t=0.012,
+            cord_z=1.794, badge_z=1.772, tilt=-0.012)
 
 sc = bpy.context.scene
 col = sc.collection
@@ -44,6 +44,7 @@ SAMPLES = int(opts.get("samples", 32))
 OUT = opts.get("out", os.path.join(os.environ.get("TEMP", ROOT), "uniform_v2"))
 ONLY = opts.get("only", "")
 SILH = "--silhouette" in argv
+NOCAP = "--no-cap" in argv  # 参考图不戴帽时用，保证剪影对齐
 os.makedirs(OUT, exist_ok=True)
 
 # ------------------------------------------------------------------ 材质
@@ -171,11 +172,11 @@ def tube(name, path, radii, matkey, n=20, cap0=True, cap1=True):
     return ob
 
 
-def band(name, z0, z1, a0, b0, a1, b1, thick, matkey, n=64, exp=2.0):
-    o0 = ring(z0, a0, b0, n, exp)
-    o1 = ring(z1, a1, b1, n, exp)
-    i0 = ring(z0, a0 - thick, b0 - thick, n, exp)
-    i1 = ring(z1, a1 - thick, b1 - thick, n, exp)
+def band(name, z0, z1, a0, b0, a1, b1, thick, matkey, n=64, exp=2.0, cy=0.0):
+    o0 = ring(z0, a0, b0, n, exp, cy)
+    o1 = ring(z1, a1, b1, n, exp, cy)
+    i0 = ring(z0, a0 - thick, b0 - thick, n, exp, cy)
+    i1 = ring(z1, a1 - thick, b1 - thick, n, exp, cy)
     verts = o0 + o1 + i0 + i1
     faces = []
     for i in range(n):
@@ -368,14 +369,15 @@ build_lapels()
 
 def build_sleeves():
     for sx in (1, -1):
-        path = [(sx * 0.174, 0.004, 1.505), (sx * 0.198, 0.010, 1.448),
-                (sx * 0.228, 0.020, 1.330), (sx * 0.250, 0.032, 1.120),
-                (sx * 0.262, 0.046, 0.905)]
-        radii = [0.084, 0.082, 0.074, 0.064, 0.054]
+        # 依据「礼服·大白底」剪影：袖子须垂放，不得外撇（旧值外缘 0.316，参考 0.262）
+        path = [(sx * 0.152, 0.004, 1.505), (sx * 0.166, 0.010, 1.448),
+                (sx * 0.186, 0.020, 1.330), (sx * 0.202, 0.032, 1.120),
+                (sx * 0.208, 0.046, 0.905)]
+        radii = [0.082, 0.078, 0.072, 0.064, 0.052]
         tube(f"大氅·袖{'L' if sx > 0 else 'R'}", path, radii, "coat", n=28)
         # 袖口金线三道（参考图：帅官袖口三杠）
         for _k, _z in enumerate((0.962, 0.938, 0.914)):
-            bpy.ops.mesh.primitive_cylinder_add(radius=0.059, depth=0.007, location=(sx * 0.260, 0.045, _z))
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.055, depth=0.007, location=(sx * 0.207, 0.044, _z))
             _o = bpy.context.object
             _o.data.materials.append(M("gold"))
             _o.name = f"袖口金线{sx}{_k}"
@@ -412,12 +414,38 @@ build_head()
 
 
 # ------------------------------------------------------------------ 裤与靴
+SHOE2 = [  # (y, 半宽, 顶高)：鞋跟 → 鞋尖，鞋尖在 -y
+    (0.082, 0.034, 0.084),
+    (0.052, 0.046, 0.092),
+    (0.010, 0.053, 0.094),
+    (-0.056, 0.055, 0.088),
+    (-0.120, 0.050, 0.066),
+    (-0.168, 0.038, 0.042),
+    (-0.196, 0.022, 0.024),
+]
+
+
+def build_shoe(sx):
+    """皮鞋：沿 y 放样的靴筒→鞋尖，底平、趾收窄（旧版是 112×290×85 的方块）。"""
+    sole, n = 0.004, 24
+    rings = []
+    for y, rx, top in SHOE2:
+        rz = top - sole
+        pts = []
+        for i in range(n):
+            t = 2 * math.pi * i / n
+            pts.append((sx * 0.080 + rx * math.cos(t), y,
+                        sole + rz * max(0.0, math.sin(t)) ** 0.85))
+        rings.append(pts)
+    add_grid(f"皮鞋{'L' if sx > 0 else 'R'}", rings, "patent", closed=True)
+
+
 def build_legs():
+    # 两腿并拢（参考图两腿几乎相触），裤脚延伸入鞋，消除 5 cm 悬空
     for sx in (1, -1):
-        path = [(sx * 0.108, 0.0, 0.98), (sx * 0.108, 0.0, 0.55), (sx * 0.110, 0.0, 0.12)]
-        tube(f"西裤{'L' if sx > 0 else 'R'}", path, [0.092, 0.078, 0.064], "trouser", n=20)
-        box(f"皮鞋{'L' if sx > 0 else 'R'}", (sx * 0.110, -0.055, 0.035),
-            (0.098, 0.290, 0.070), "patent", bevel=0.012)
+        path = [(sx * 0.070, 0.0, 0.980), (sx * 0.074, 0.0, 0.500), (sx * 0.080, 0.0, 0.055)]
+        tube(f"西裤{'L' if sx > 0 else 'R'}", path, [0.090, 0.076, 0.052], "trouser", n=20)
+        build_shoe(sx)
 
 
 build_legs()
@@ -478,35 +506,48 @@ build_boards()
 
 # ------------------------------------------------------------------ 大檐帽（四件）
 def build_cap():
-    """大檐帽：帽墙 + 红箍 + 前低后高的斜冠 + 平顶 + 前檐（2026-11-30 重做）。"""
+    """大檐帽：红帽墙（眉上）＋ 黑冠（低冠微扩）＋ 斜平顶 ＋ 前檐 ＋ 金辫 ＋ 帽徽。
+
+    头不在 y=0：眉高处头骨占 y −0.153..+0.054（`FIG.head_d=0.099` 只是半深，圆心还在 −0.05）。
+    旧版把帽子建在 y=0、b=0.102，等于整只帽子前移 5 cm 缺口 —— 前额穿出冠、红墙只在两侧露出。
+    现按实测头骨建：圆心 cy=−0.050、半宽 0.094（耳 0.090 + 4 mm）、半深 0.108（前 0.153 − cy）。
+    """
+    K = CAP2
+    cy = K["cy"]
+
     def cring(z, a, b, tilt=0.0, n=72):
         pts = []
         for k in range(n):
             t = 2 * math.pi * k / n
-            pts.append((a * math.cos(t), b * math.sin(t), z + tilt * math.sin(t)))
+            pts.append((a * math.cos(t), cy + b * math.sin(t), z + tilt * math.sin(t)))
         return pts
 
-    band("帽·墙", 1.755, 1.795, 0.098, 0.108, 0.098, 0.108, 0.006, "coat", n=72, exp=2.0)
-    band("帽·红箍", 1.753, 1.766, 0.101, 0.111, 0.101, 0.111, 0.004,
-         "imperial_red", n=72, exp=2.0)
-    rings = [cring(1.793, 0.098, 0.108, 0.000),
-             cring(1.830, 0.112, 0.124, 0.010),
-             cring(1.858, 0.132, 0.146, 0.014),
-             cring(1.884, 0.150, 0.145, 0.014)]
+    # 帽墙＝帝国红（旧版把红箍做成墙下一条线，整只帽子是黑的，与参考图相反）
+    band("帽·墙", K["band_bottom"], K["band_top"], K["band_a"], K["band_b"],
+         K["band_a"], K["band_b"], 0.005, "imperial_red", n=72, exp=2.0, cy=cy)
+    # 冠：墙顶起，微扩 12 mm，前高后低（大檐帽前顶高于后顶；旧版 tilt 取正＝前低，成了礼帽）
+    rings = [cring(K["band_top"] - 0.002, K["band_a"], K["band_b"], K["tilt"] * 0.3),
+             cring(1.800, K["band_a"] + 0.005, K["band_b"] + 0.002, K["tilt"] * 0.6),
+             cring(1.840, K["band_a"] + 0.008, K["band_b"] + 0.003, K["tilt"] * 0.85),
+             cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])]
     add_grid("帽·冠", rings, "coat", closed=True)
-    top = cring(1.884, 0.150, 0.145, 0.014)
+    top = cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])
     obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False, recalc=False)
-    # 檐：前 104° 弧板，外伸 72 mm、下垂 28 mm
+    # 檐：前 124° 弧板，沿外法向外伸 66 mm、下垂 32 mm；外缘半宽 ≈ 111 mm
     n = 48
-    th0, th1 = -146.0, -34.0
+    th0, th1 = math.radians(-152), math.radians(-28)
     inner, outer = [], []
     for k in range(n + 1):
-        th = math.radians(th0 + (th1 - th0) * k / n)
-        inner.append((0.098 * math.cos(th), 0.108 * math.sin(th), 1.757))
-        outer.append((0.172 * math.cos(th), 0.182 * math.sin(th), 1.718))
+        th = th0 + (th1 - th0) * k / n
+        ux, uy = K["band_a"] * math.cos(th), K["band_b"] * math.sin(th)
+        f = max(0.0, -math.sin(th))                      # 正前（-y）权重
+        p = K["visor_out"] * f ** 1.15
+        inner.append((ux, cy + uy, K["band_bottom"] + 0.002))
+        outer.append((ux + p * math.cos(th), cy + uy + p * math.sin(th),
+                      K["band_bottom"] + 0.002 - K["visor_drop"] * f))
     m = n + 1
     verts = inner + outer
-    verts += [(x, y, z - 0.013) for x, y, z in inner + outer]
+    verts += [(x, y, z - K["visor_t"]) for x, y, z in inner + outer]
     faces = []
     for k in range(n):
         faces.append((k, k + 1, m + k + 1, m + k))
@@ -514,29 +555,26 @@ def build_cap():
         faces.append((m + k, m + k + 1, 3 * m + k + 1, 3 * m + k))
         faces.append((k, 2 * m + k, 2 * m + k + 1, k + 1))
     obj("帽·檐", verts, faces, "leather")
-    # 金辫 + 帽徽
+    # 金辫（墙冠交界的饰绳）＋ 帽徽。辫半径须大于墙（旧值 0.097/0.111 < 墙 0.112，埋进红墙里）
     pts = []
     for k in range(25):
-        th = math.radians(-124 + 68 * k / 24)
-        pts.append((0.103 * math.cos(th), 0.113 * math.sin(th), 1.780))
-    tube("帽·金辫", pts, [0.0022] * 25, "gold", n=8)
-    star("帽徽·星", (0, -0.116, 1.783), 0.020, "gold", depth=0.006)
+        th = math.radians(-126 + 72 * k / 24)
+        pts.append((0.0985 * math.cos(th), cy + 0.1165 * math.sin(th), K["cord_z"]))
+    tube("帽·金辫", pts, [0.0026] * 25, "gold_soft", n=8)
+    star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.023, "gold_soft", depth=0.007)
 
 
-build_cap()
+if not NOCAP:
+    build_cap()
 
 
 # ------------------------------------------------------------------ 手套
 def build_gloves():
+    """白手套：从袖口内伸出的连指手形（旧版是 60×44×124 mm 的蛋）。"""
     for sx, tag in ((1, "L"), (-1, "R")):
-        p = (sx * 0.264, 0.046, 0.84)
-        bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=12, radius=1)
-        ob = bpy.context.object
-        ob.scale = (0.030, 0.022, 0.062)
-        ob.location = p
-        ob.data.materials.append(M("glove"))
-        ob.name = f"手套{tag}"
-        bpy.ops.object.shade_smooth()
+        path = [(sx * 0.207, 0.044, 0.918), (sx * 0.208, 0.046, 0.880),
+                (sx * 0.208, 0.048, 0.845), (sx * 0.206, 0.046, 0.812)]
+        tube(f"手套{tag}", path, [0.026, 0.030, 0.029, 0.014], "glove", n=18)
 
 
 build_gloves()
