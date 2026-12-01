@@ -201,3 +201,28 @@ py -3 tools/audit/fit_iou.py --render "$TEMP/silh/军礼服(2026)·元帅·v2·�
 - 帽参数有两份——`uniform_data.CAP`（v1 与 `checks()` 用，band_bottom 1.750）与 `build_v2.CAP2`（v2 实际用，1.760）。v2 为准；`checks()` 的「帽墙高于眉」用的是旧的那份，结论一致但来源已分叉，下次动帽子时合并。
 
 
+
+
+## 14. 衣服的正路：现成资产 + 纸样工具（2026-12-01 夜，作者点出）
+
+作者原话：「衣服的建模对你来说太难了。blender 应该会有这方面的预设吧，你是一个一个坐标手动建模的？找找看有没有预设」。
+**是的，是手写坐标**：大衣 14 个剖面环、袖子 5 个控制点、帽子每个半径手填。这是判断失误——不是没有工具，是没去找。
+
+**Blender 本体没有服装预设**：自带资产库只有 Human Base Meshes（CC0，人体基模），无衣服生成器。周边有三条现成路：
+
+| 路线 | 许可 / 代价 | 能拿到什么 | 状态 |
+| --- | --- | --- | --- |
+| MPFB 官方资产包 `suits01` | CC0，42.6 MB | `toigo_male_double-breasted_suit` 双排扣男装等 8 套；直接 `.mhclo` 拟合到已在用的 MPFB2 人身上 | **已下载未装** |
+| Devil Designer 0.15.0 | GPL-3.0，308 KB，Blender 5.2+ | 2D 画纸样（真实厘米）→ 缝合 → 布料解算 → 保留网格；含面料预设与缝合检查 | **已下载未装** |
+| Marvelous Designer / CLO3D | 商业付费 | 行业标准打版与面料物理 | 未采用 |
+
+下载位置：`$TEMP/uni_packs/suits01_cc0.zip`、`$TEMP/uni_packs/devil-designer.zip`。
+安装方式（MPFB 资产包）：MPFB 的 `mpfb.load_pack` 等价于把 zip 解到 `LocationService.get_user_data()`，
+即 `%APPDATA%\Blender Foundation\Blender\5.3\mpfb\data`（本机此目录**尚不存在**）；解完调 `AssetService.update_all_asset_lists()` 或重启 Blender。
+扩展安装：`blender --command extension install-file -r user_default -e <zip>`。
+
+**A+B 计划**（作者已选）：拿 `toigo_male_double-breasted_suit` 做底（省掉袖窿/门襟/领口），
+用 Devil Designer 改成及小腿大衣并加驳领与 V 口金边。**帽子继续用程序化版本**——资产包里 `hats01–04` 只有便帽，
+且帽子是硬质件，本来就该按坐标建（现已是 07 式形制）。
+
+**保留不动的部分**：肩章（`ref_spec` 4/4 PASS）、`fit_iou` 判据（0.9225 PASS）、配色与材质表、`uniform_data` 量体。

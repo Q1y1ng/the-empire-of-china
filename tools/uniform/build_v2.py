@@ -23,10 +23,10 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
 import uniform_data as D  # noqa: E402
 
-CAP2 = dict(band_bottom=1.760, band_top=1.796, band_a=0.094, band_b=0.112, cy=-0.050,
-            crown_top=1.878, crown_a=0.106, crown_b=0.117,
-            visor_out=0.066, visor_drop=0.022, visor_t=0.012,
-            cord_z=1.798, badge_z=1.778, tilt=-0.012)
+CAP2 = dict(band_bottom=1.760, band_top=1.790, band_a=0.094, band_b=0.112, cy=-0.050,
+            crown_top=1.868, crown_a=0.128, crown_b=0.140,
+            visor_out=0.070, visor_drop=0.018, visor_t=0.013,
+            cord_z=1.7635, badge_z=1.781, tilt=-0.008)
 
 sc = bpy.context.scene
 col = sc.collection
@@ -572,14 +572,24 @@ def build_cap():
     # 帽墙＝帝国红（旧版把红箍做成墙下一条线，整只帽子是黑的，与参考图相反）
     band("帽·墙", K["band_bottom"], K["band_top"], K["band_a"], K["band_b"],
          K["band_a"], K["band_b"], 0.005, "imperial_red", n=72, exp=2.0, cy=cy)
-    # 冠：墙顶起，微扩 12 mm，前高后低（大檐帽前顶高于后顶；旧版 tilt 取正＝前低，成了礼帽）
-    rings = [cring(K["band_top"] - 0.002, K["band_a"], K["band_b"], K["tilt"] * 0.3),
-             cring(1.800, K["band_a"] + 0.005, K["band_b"] + 0.002, K["tilt"] * 0.6),
-             cring(1.840, K["band_a"] + 0.008, K["band_b"] + 0.003, K["tilt"] * 0.85),
+    # 冠：解放军 07 式大檐帽的冠 —— 先近垂直、再明显外扩，顶盖是大平盘。
+    # 宽 ≈ 帽墙 ×1.32（24.8 cm），整帽高 11.8 cm；比一战式高筒帽矮得多、宽得多。
+    # 冠：解放军 07 式 —— 侧壁外鼓、最宽处在靠近顶端再微微回收，顶盖是圆钝的宽盘（蘑菇形）。
+    # 直壁＋硬平顶会读成高筒礼帽，这是前两版的问题。
+    rings = [cring(K["band_top"] - 0.002, K["band_a"], K["band_b"], K["tilt"] * 0.2),
+             cring(1.802, K["band_a"] + 0.010, K["band_b"] + 0.010, K["tilt"] * 0.4),
+             cring(1.816, K["band_a"] + 0.022, K["band_b"] + 0.020, K["tilt"] * 0.6),
+             cring(1.832, K["band_a"] + 0.031, K["band_b"] + 0.026, K["tilt"] * 0.78),
+             cring(1.848, K["band_a"] + 0.035, K["band_b"] + 0.029, K["tilt"] * 0.9),
+             cring(1.860, K["band_a"] + 0.034, K["band_b"] + 0.028, K["tilt"]),
              cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])]
     add_grid("帽·冠", rings, "coat", closed=True)
+    # 顶盖做成浅穹顶（解放军帽顶是圆钝的宽盘，硬边平板会读成礼帽）
     top = cring(K["crown_top"], K["crown_a"], K["crown_b"], K["tilt"])
-    obj("帽·顶", top, [tuple(range(len(top)))], "coat", smooth=False, recalc=False)
+    verts = top + [(0.0, cy, K["crown_top"] + 0.007)]
+    ci = len(verts) - 1
+    faces = [(ci, i, (i + 1) % len(top)) for i in range(len(top))]
+    obj("帽·顶", verts, faces, "coat", smooth=True, recalc=False)
     # 檐：前 124° 弧板，沿外法向外伸 66 mm、下垂 32 mm；外缘半宽 ≈ 111 mm
     n = 48
     th0, th1 = math.radians(-152), math.radians(-28)
@@ -589,7 +599,7 @@ def build_cap():
         ux, uy = K["band_a"] * math.cos(th), K["band_b"] * math.sin(th)
         f = max(0.0, -math.sin(th))                      # 正前（-y）权重
         p = K["visor_out"] * f ** 1.15
-        inner.append((ux, cy + uy, K["band_bottom"] + 0.002))
+        inner.append((ux, cy + uy, K["band_bottom"] - 0.001))
         outer.append((ux + p * math.cos(th), cy + uy + p * math.sin(th),
                       K["band_bottom"] + 0.002 - K["visor_drop"] * f))
     m = n + 1
@@ -602,13 +612,26 @@ def build_cap():
         faces.append((m + k, m + k + 1, 3 * m + k + 1, 3 * m + k))
         faces.append((k, 2 * m + k, 2 * m + k + 1, k + 1))
     obj("帽·檐", verts, faces, "leather")
-    # 金辫（墙冠交界的饰绳）＋ 帽徽。辫半径须大于墙（旧值 0.097/0.111 < 墙 0.112，埋进红墙里）
-    pts = []
-    for k in range(25):
-        th = math.radians(-126 + 72 * k / 24)
-        pts.append((0.0985 * math.cos(th), cy + 0.1165 * math.sin(th), K["cord_z"]))
-    tube("帽·金辫", pts, [0.0026] * 25, "gold_soft", n=8)
-    star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.023, "gold_soft", depth=0.007)
+    # 帽风带：扁平金色织带（圆绳在正面读成一根横杆），两端各一颗金扣 —— 解放军 07 式做法。
+    # 旧版把金绳放在墙冠交界，那是普鲁士/一战式的工艺，正是这轮要去掉的。
+    th0, th1, n = math.radians(-142), math.radians(-38), 26
+    strap = []
+    for dz in (0.0, 0.0058):
+        for k in range(n + 1):
+            th = th0 + (th1 - th0) * k / n
+            strap.append((0.0958 * math.cos(th), cy + 0.1138 * math.sin(th), K["cord_z"] + dz))
+    obj("帽·风带", strap, [(k, k + 1, n + 2 + k, n + 1 + k) for k in range(n)],
+        "gold_soft", smooth=False, recalc=False)
+    for sx in (1, -1):
+        th = math.radians(-38 if sx > 0 else -142)
+        bpy.ops.mesh.primitive_uv_sphere_add(
+            segments=16, ring_count=10, radius=0.0068,
+            location=(0.0960 * math.cos(th), cy + 0.1140 * math.sin(th), K["cord_z"] + 0.004))
+        _o = bpy.context.object
+        _o.scale = (1.0, 1.0, 0.62)
+        _o.data.materials.append(M("gold_soft"))
+        _o.name = f"帽·风带扣{'L' if sx > 0 else 'R'}"
+    star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.022, "gold_soft", depth=0.007)
 
 
 if not NOCAP:
@@ -689,7 +712,7 @@ def setup():
 
 CAM = setup()
 SHOTS = [
-    ("四分之三", (2.30, -3.20, 1.95), (0, 0, 1.00), 78, 0.80),
+    ("四分之三", (2.45, -3.40, 1.90), (0, 0, 0.98), 72, 0.80),
     ("正面", (0, -6.0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("侧面", (6.0, 0, 0.95), (0, 0, 0.95), 0, 0.72),
     ("背面", (0, 6.0, 0.95), (0, 0, 0.95), 0, 0.72),
