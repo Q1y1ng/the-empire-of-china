@@ -280,7 +280,7 @@ def cap_params():
     W = [base.matrix_world @ v.co for v in me.vertices]
     ev.to_mesh_clear()
     top = max(v.z for v in W)
-    bz = top - 0.116
+    bz = top - 0.116   # 帽墙落在眉上；试过 0.105 想把帽压矮，但抬高帽墙只会让冠变窄、总高不变，已回退
     sel = [v for v in W if abs(v.z - bz) < 0.010 and abs(v.x) < 0.18]
     a = (max(v.x for v in sel) - min(v.x for v in sel)) / 2 + 0.006
     y0, y1 = min(v.y for v in sel), max(v.y for v in sel)
