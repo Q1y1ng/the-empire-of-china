@@ -1,8 +1,33 @@
-import bpy, os, math
-from mathutils import Vector
+# -*- coding: utf-8 -*-
+"""建 1.86 m 男、绑 MPFB 标准骨架、穿双排扣西装并把手臂放下来。
+
+    blender -b --factory-startup -P tools/uniform/build_mpfb_char.py
+
+产物：`$TEMP/mpfb_char_186.blend`（供 `build_mpfb_coat.py` 继续加工）。
+
+先绑骨架再穿衣是关键：衣服带 `set_up_rigging=True` 才有权重，摆姿势时袖子才跟得上。
+贴图用 MPFB 自带 mhmat；肤色自建（skins 资产包未装）。
+"""
+from __future__ import annotations
+
+import bpy
+import math
+import os
+
+from mathutils import Matrix, Vector
+
 bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mpfb")
-from bl_ext.user_default.mpfb.services import HumanService, LocationService
-from bl_ext.user_default.mpfb.entities.objectproperties import GeneralObjectProperties
+from bl_ext.user_default.mpfb.services import HumanService, LocationService  # noqa: E402
+from bl_ext.user_default.mpfb.entities.objectproperties import GeneralObjectProperties  # noqa: E402
+
+TARGET_HEIGHT = 1.860
+import sys as _sys
+_argv = _sys.argv[_sys.argv.index("--") + 1:] if "--" in _sys.argv else []
+_opts = {}
+for _i in range(0, len(_argv) - 1, 2):
+    _opts[_argv[_i].lstrip("-")] = _argv[_i + 1]
+ARM_DROP_DEG = float(_opts.get("arm", 36.0))
+LEG_IN_DEG = float(_opts.get("leg", 7.0))       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -22,31 +47,83 @@ for o in bpy.data.objects:
         base = o
 bb = [base.matrix_world @ Vector(c) for c in base.bound_box]
 h0 = max(v.z for v in bb) - min(v.z for v in bb)
-print("base height %.4f" % h0)
-
-cloth = os.path.join(LocationService.get_user_data(), "clothes",
-                     "toigo_male_double-breasted_suit", "toigo_male_double-breasted_suit.mhclo")
-obj = HumanService.add_mhclo_asset(cloth, base, asset_type="Clothes", subdiv_levels=0,
-                                   material_type="MAKESKIN", set_up_rigging=False,
-                                   interpolate_weights=True, import_subrig=False, import_weights=True)
-print("clothes ->", obj.name if obj else None, len(obj.data.vertices) if obj else 0)
-
-# 缩放到 1.86 m：整体缩放并应用
-k = 1.86 / h0
+k = TARGET_HEIGHT / h0
 base.scale = (k, k, k)
 bpy.context.view_layer.objects.active = base
 base.select_set(True)
 bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
 base.select_set(False)
 bb = [base.matrix_world @ Vector(c) for c in base.bound_box]
-print("scaled height %.4f  (k=%.4f)" % (max(v.z for v in bb) - min(v.z for v in bb), k))
+print("height %.4f (k=%.4f)" % (max(v.z for v in bb) - min(v.z for v in bb), k))
 
-# 皮肤材质
-m = bpy.data.materials.new("SKIN"); m.use_nodes = True
-b = m.node_tree.nodes["Principled BSDF"]
-b.inputs["Base Color"].default_value = (0.22, 0.11, 0.06, 1)
-b.inputs["Roughness"].default_value = 0.62
-base.data.materials.clear(); base.data.materials.append(m)
+# ---------------------------------------------------------------- 骨架
+bpy.context.view_layer.objects.active = base
+res = bpy.ops.mpfb.add_standard_rig()
+print("rig ->", res)
+rig = [o for o in bpy.data.objects if o.type == "ARMATURE"]
+print("armatures:", [o.name for o in rig])
+rig = rig[0] if rig else None
+
+# ---------------------------------------------------------------- 穿衣（带权重）
+cloth = os.path.join(LocationService.get_user_data(), "clothes",
+                     "toigo_male_double-breasted_suit", "toigo_male_double-breasted_suit.mhclo")
+obj = HumanService.add_mhclo_asset(cloth, base, asset_type="Clothes", subdiv_levels=0,
+                                   material_type="MAKESKIN",
+                                   set_up_rigging=(rig is not None),
+                                   interpolate_weights=True, import_subrig=False, import_weights=True)
+print("clothes ->", obj.name if obj else None, len(obj.data.vertices) if obj else 0)
+print("clothes 顶点组数:", len(obj.vertex_groups) if obj else 0)
+
+# ---------------------------------------------------------------- 垂臂
+if rig:
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="POSE")
+    for side, sign in (("L", 1.0), ("R", -1.0)):   # +X 侧为 .L；绕 Y 正向把 +X 压向 −Z
+        for bname in ("upperarm01." + side,):
+            pb = rig.pose.bones.get(bname)
+            if not pb:
+                print("缺少骨骼", bname)
+                continue
+            piv = pb.matrix.translation.copy()
+            R = Matrix.Rotation(math.radians(ARM_DROP_DEG * sign), 4, "Y")
+            pb.matrix = Matrix.Translation(piv) @ R @ Matrix.Translation(-piv) @ pb.matrix
+            bpy.context.view_layer.update()
+    for side, sign in (("L", 1.0), ("R", -1.0)):
+        pb = rig.pose.bones.get("upperleg01." + side)
+        if pb:
+            piv = pb.matrix.translation.copy()
+            R = Matrix.Rotation(math.radians(LEG_IN_DEG * sign), 4, "Y")
+            pb.matrix = Matrix.Translation(piv) @ R @ Matrix.Translation(-piv) @ pb.matrix
+            bpy.context.view_layer.update()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("pose applied")
+
+# ---------------------------------------------------------------- 肤色
+m = bpy.data.materials.new("SKIN")
+m.use_nodes = True
+pb = [n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"][0]
+pb.inputs["Base Color"].default_value = (0.22, 0.11, 0.06, 1)
+pb.inputs["Roughness"].default_value = 0.62
+base.data.materials.clear()
+base.data.materials.append(m)
+
+# 剖面自检：评估后的世界坐标宽度（用于对标参考照的分位宽度）
+dg = bpy.context.evaluated_depsgraph_get()
+_ev = base.evaluated_get(dg)
+_m = _ev.to_mesh()
+_W = [base.matrix_world @ v.co for v in _m.vertices]
+_ev.to_mesh_clear()
+_ztop = max(v.z for v in _W)
+print("PROFILE arm=%.1f leg=%.1f  ztop=%.3f" % (ARM_DROP_DEG, LEG_IN_DEG, _ztop))
+for _f in (0.10, 0.25, 0.40, 0.55, 0.70, 0.85):
+    _z = _f * _ztop
+    _sel = [v for v in _W if abs(v.z - _z) < 0.006]
+    if _sel:
+        print("  f=%.2f  width=%.3f" % (_f, (max(v.x for v in _sel) - min(v.x for v in _sel)) / _ztop))
+for _sx, _lbl in ((1, "+X"), (-1, "-X")):
+    _sel = [v for v in _W if v.z < 0.12 and v.x * _sx > 0]
+    if _sel:
+        print("  脚 %s 中心 x=%.3f" % (_lbl, (min(v.x for v in _sel) + max(v.x for v in _sel)) / 2))
 
 out = os.path.join(os.environ["TEMP"], "mpfb_char_186.blend")
 bpy.ops.wm.save_as_mainfile(filepath=out)

@@ -57,32 +57,60 @@ print("SUIT", suit.name, len(suit.data.vertices))
 bm = bmesh.new()
 bm.from_mesh(suit.data)
 bnd = [e for e in bm.edges if len(e.link_faces) == 1]
-hem = [e for e in bnd if all(abs(v.co.z - HEM_Z) < 0.013 for v in e.verts)]
-if not hem:
-    raise SystemExit("找不到上衣下摆边界环")
-print("HEM edges", len(hem))
-
-cur = hem
-s_prev = 1.0
-for i in range(STEPS):
-    t = (i + 1) / STEPS
-    z_target = HEM_Z + (COAT_HEM - HEM_Z) * t
-    s_new = 1.0 + (COAT_HEM_HALF / HEM_HALF - 1.0) * t
-    k = s_new / s_prev
-    res = bmesh.ops.extrude_edge_only(bm, edges=cur)
-    new_verts = [g for g in res["geom"] if isinstance(g, bmesh.types.BMVert)]
-    new_edges = [g for g in res["geom"] if isinstance(g, bmesh.types.BMEdge)]
-    for v in new_verts:
-        v.co.x *= k
-        v.co.y *= k
-        v.co.z = z_target
-    cur = new_edges
-    s_prev = s_new
-print("EXTRUDED to z=%.3f half=%.3f" % (COAT_HEM, s_new * HEM_HALF))
-
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-bm.to_mesh(suit.data)
+hem = [e for e in bnd if all(v.co.z < HEM_Z + 0.013 for v in e.verts)]
+print("HEM edges(参考，不再挤出)", len(hem))
 bm.free()
+
+# 上衣保留原样（驳头/领/扣位都是真结构）。下摆另建：从一个「身体椭圆」放样出去，
+# 顶端塞进上衣下摆内侧、被上衣盖住接缝。
+# 试过直接挤上衣下摆边界：该边界是双层（外片＋内衬）且与前襟竖边连通，挤出来是两片帘子。
+SKIRT = [  # (z, 半宽)
+    (0.955, 0.166),
+    (0.900, 0.176),
+    (0.800, 0.183),
+    (0.700, 0.193),
+    (0.600, 0.205),
+    (0.520, 0.215),
+    (COAT_HEM, COAT_HEM_HALF),
+]
+SKIRT_CY = -0.010
+SKIRT_BDEPTH = 0.82      # 半深 / 半宽
+
+
+def skirt_ring(z, a, n=96, exp=2.1):
+    pts = []
+    for i in range(n):
+        t = 2 * math.pi * i / n
+        c, s = math.cos(t), math.sin(t)
+        x = a * math.copysign(abs(c) ** (2 / exp), c)
+        y = a * SKIRT_BDEPTH * math.copysign(abs(s) ** (2 / exp), s) + SKIRT_CY
+        pts.append((x, y, z))
+    return pts
+
+
+rings = [skirt_ring(z, a) for z, a in SKIRT]
+n = len(rings[0])
+verts = [p for r in rings for p in r]
+faces = []
+for r in range(len(rings) - 1):
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
+me = bpy.data.meshes.new("COAT_SKIRT")
+me.from_pydata(verts, [], faces)
+me.update()
+skirt = bpy.data.objects.new("大氅·下摆", me)
+sc.collection.objects.link(skirt)
+# 加 4 mm 厚度，摆口才有实体边（单面片会读成纸）
+sol = skirt.modifiers.new("sol", "SOLIDIFY")
+sol.thickness = 0.005
+sol.offset = -1.0
+bpy.context.view_layer.objects.active = skirt
+skirt.select_set(True)
+bpy.ops.object.modifier_apply(modifier=sol.name)
+skirt.select_set(False)
+print("SKIRT verts", len(skirt.data.vertices), "z %.3f..%.3f" % (min(v.co.z for v in skirt.data.vertices),
+                                                                 max(v.co.z for v in skirt.data.vertices)))
 
 bb = [suit.matrix_world @ Vector(c) for c in suit.bound_box]
 print("SUIT bbox z %.3f..%.3f  x %.3f..%.3f" % (min(v.z for v in bb), max(v.z for v in bb),
@@ -108,12 +136,363 @@ nt.links.new(tex.outputs["Fac"], bmp.inputs["Height"])
 nt.links.new(bmp.outputs["Normal"], pb.inputs["Normal"])
 suit.data.materials.clear()
 suit.data.materials.append(mat)
+skirt.data.materials.clear()
+skirt.data.materials.append(mat)
 
 # 裤子压暗（西装对象含裤，材质已整体替换；若裤子是独立槽则单独处理）
 for o in bpy.data.objects:
     if o.type == "MESH" and o is not suit and "suit" in o.name.lower():
         o.data.materials.clear()
         o.data.materials.append(mat)
+
+# ---------------------------------------------------------------- 通用建网格工具
+def mkobj(name, verts, faces, matkey, smooth=True, recalc=True):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.validate()
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    sc.collection.objects.link(ob)
+    if recalc:
+        import bmesh as _bm
+        b = _bm.new()
+        b.from_mesh(me)
+        _bm.ops.recalc_face_normals(b, faces=b.faces[:])
+        b.to_mesh(me)
+        b.free()
+    me.materials.append(COAT_MAT)
+    for p in me.polygons:
+        p.use_smooth = smooth
+    return ob
+
+
+def add_grid(name, rings, closed=True, cap_ends=False):
+    n = len(rings[0])
+    verts = [p for r in rings for p in r]
+    faces = []
+    for r in range(len(rings) - 1):
+        m = n if closed else n - 1
+        for i in range(m):
+            j = (i + 1) % n
+            faces.append((r * n + i, r * n + j, (r + 1) * n + j, (r + 1) * n + i))
+    if cap_ends:   # 封住两端（否则鞋是前后通口的筒，脚趾会从鞋头露出来）
+        faces.append(tuple(range(n)))
+        faces.append(tuple(range((len(rings) - 1) * n, len(rings) * n)))
+    return mkobj(name, verts, faces, None)
+
+
+def cring(z, a, b, cy=0.0, tilt=0.0, n=72):
+    return [(a * math.cos(2 * math.pi * k / n),
+             cy + b * math.sin(2 * math.pi * k / n),
+             z + tilt * math.sin(2 * math.pi * k / n)) for k in range(n)]
+
+
+def box(name, center, size, bevel=0.0):
+    cx, cy0, cz = center
+    sx, sy, sz = (s / 2 for s in size)
+    v = [(cx - sx, cy0 - sy, cz - sz), (cx + sx, cy0 - sy, cz - sz),
+         (cx + sx, cy0 + sy, cz - sz), (cx - sx, cy0 + sy, cz - sz),
+         (cx - sx, cy0 - sy, cz + sz), (cx + sx, cy0 - sy, cz + sz),
+         (cx + sx, cy0 + sy, cz + sz), (cx - sx, cy0 + sy, cz + sz)]
+    f = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
+         (2, 3, 7, 6), (3, 0, 4, 7)]
+    ob = mkobj(name, v, f, None, smooth=False)
+    if bevel:
+        bv = ob.modifiers.new("bv", "BEVEL")
+        bv.width = bevel
+        bv.segments = 2
+        bpy.context.view_layer.objects.active = ob
+        ob.select_set(True)
+        bpy.ops.object.modifier_apply(modifier=bv.name)
+        ob.select_set(False)
+    return ob
+
+
+def star(name, center, r, depth=0.006, inner=0.40):
+    cx, cy0, cz = center
+    verts, faces = [], []
+    for i in range(10):
+        a = math.radians(90 + i * 36)
+        rr = r if i % 2 == 0 else r * inner
+        verts.append((cx + rr * math.cos(a), cy0, cz + rr * math.sin(a)))
+    ai = len(verts)
+    verts.append((cx, cy0 - depth, cz))
+    for i in range(10):
+        faces.append((ai, i, (i + 1) % 10))
+    return mkobj(name, verts, faces, None, smooth=False)
+
+
+GOLD_MAT = None
+
+
+# ---------------------------------------------------------------- 皮鞋
+def foot_center_x():
+    """从评估后的身体网格量出脚中心 x（摆过姿势后会变，不能写死）。"""
+    base = [o for o in bpy.data.objects
+            if o.type == "MESH" and o.name.startswith("Human") and "suit" not in o.name.lower()][0]
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = base.evaluated_get(dg)
+    me = ev.to_mesh()
+    xs = [(base.matrix_world @ v.co).x for v in me.vertices if (base.matrix_world @ v.co).z < 0.12]
+    ev.to_mesh_clear()
+    pos = [x for x in xs if x > 0]
+    return (min(pos) + max(pos)) / 2 if pos else 0.195
+
+
+def build_shoes():
+    """沿 y 放样的皮鞋，套在实测脚型上（y −0.204..+0.074、z 0..0.128；x 由 foot_center_x 现算）。"""
+    prof = [  # (y, 半宽, 顶高)
+        (0.078, 0.042, 0.094),
+        (0.040, 0.052, 0.102),
+        (0.000, 0.057, 0.104),
+        (-0.060, 0.058, 0.098),
+        (-0.120, 0.054, 0.082),
+        (-0.170, 0.055, 0.072),
+        (-0.205, 0.052, 0.062),
+        (-0.240, 0.044, 0.050),
+    ]
+    sole, n = -0.002, 24   # 鞋底略低于脚底（原 +0.004 使脚从鞋底穿出来）
+    for sx in (1, -1):
+        rings = []
+        for y, rx, top in prof:
+            rz = top - sole
+            pts = []
+            for i in range(n):
+                t = 2 * math.pi * i / n
+                pts.append((sx * SHOE_X + rx * math.cos(t), y,
+                            sole + rz * max(0.0, math.sin(t)) ** 0.85))
+            rings.append(pts)
+        ob = add_grid(f"皮鞋{'L' if sx > 0 else 'R'}", rings, closed=True, cap_ends=True)
+        ob.name = f"皮鞋{'L' if sx > 0 else 'R'}"
+
+
+# ---------------------------------------------------------------- 大檐帽（07 式）
+CAP2 = dict(band_bottom=1.756, band_top=1.790, band_a=0.094, band_b=0.112, cy=-0.046,
+            crown_top=1.870, visor_out=0.064, visor_drop=0.022, visor_t=0.013,
+            cord_z=1.7620, badge_z=1.779, tilt=0.0)
+
+
+def build_cap():
+    """解放军 07 式大檐帽：红帽墙 + 宽扁穹顶（挑檐 14 mm）+ 扁平金风带 + 前檐 + 帅徽。
+
+    尺寸按本项目实测头骨：z 1.760 处半宽 0.086、前缘 y −0.149、后缘 +0.056（圆心 −0.046）。
+    """
+    K = CAP2
+    cy = K["cy"]
+    band("帽·墙", K["band_bottom"], K["band_top"], K["band_a"], K["band_b"],
+         K["band_a"], K["band_b"], 0.005, "imperial_red", n=72, cy=cy)
+    rings = [cring(K["band_top"] - 0.001, K["band_a"] + 0.003, K["band_b"] + 0.003, cy, K["tilt"]),
+             cring(1.800, K["band_a"] + 0.006, K["band_b"] + 0.006, cy, K["tilt"]),
+             cring(1.812, K["band_a"] + 0.022, K["band_b"] + 0.019, cy, K["tilt"]),
+             cring(1.824, K["band_a"] + 0.032, K["band_b"] + 0.028, cy, K["tilt"]),
+             cring(1.838, K["band_a"] + 0.037, K["band_b"] + 0.031, cy, K["tilt"]),
+             cring(1.852, K["band_a"] + 0.036, K["band_b"] + 0.030, cy, K["tilt"]),
+             cring(1.862, K["band_a"] + 0.029, K["band_b"] + 0.024, cy, K["tilt"]),
+             cring(K["crown_top"], K["band_a"] + 0.014, K["band_b"] + 0.007, cy, K["tilt"])]
+    add_grid("帽·冠", rings, closed=True)
+    ta, tb = K["band_a"] + 0.014, K["band_b"] + 0.007
+    top = cring(K["crown_top"], ta, tb, cy, K["tilt"])
+    verts = top + [(0.0, cy, K["crown_top"] + 0.005)]
+    ci = len(verts) - 1
+    mkobj("帽·顶", verts, [(ci, i, (i + 1) % len(top)) for i in range(len(top))], None, recalc=False)
+    # 檐
+    n = 48
+    th0, th1 = math.radians(-152), math.radians(-28)
+    inner, outer = [], []
+    for k in range(n + 1):
+        th = th0 + (th1 - th0) * k / n
+        ux, uy = K["band_a"] * math.cos(th), K["band_b"] * math.sin(th)
+        f = max(0.0, -math.sin(th))
+        p = K["visor_out"] * f ** 1.15
+        inner.append((ux, cy + uy, K["band_bottom"] - 0.001))
+        outer.append((ux + p * math.cos(th), cy + uy + p * math.sin(th),
+                      K["band_bottom"] - 0.001 - K["visor_drop"] * f))
+    m = n + 1
+    vv = inner + outer + [(x, y, z - K["visor_t"]) for x, y, z in inner + outer]
+    ff = []
+    for k in range(n):
+        ff.append((k, k + 1, m + k + 1, m + k))
+        ff.append((2 * m + k, 2 * m + k + 1, 3 * m + k + 1, 3 * m + k))
+        ff.append((m + k, m + k + 1, 3 * m + k + 1, 3 * m + k))
+        ff.append((k, 2 * m + k, 2 * m + k + 1, k + 1))
+    leather = bpy.data.materials.new("CAP_LEATHER")
+    leather.use_nodes = True
+    lb = [x for x in leather.node_tree.nodes if x.type == "BSDF_PRINCIPLED"][0]
+    lb.inputs["Base Color"].default_value = (0.012, 0.012, 0.014, 1)
+    lb.inputs["Roughness"].default_value = 0.32
+    visor = mkobj("帽·檐", vv, ff, None)
+    visor.data.materials.clear()
+    visor.data.materials.append(leather)
+    # 风带（扁平织带）+ 两端金扣 + 帅徽
+    th0, th1, nn = math.radians(-142), math.radians(-38), 26
+    strap = []
+    for dz in (0.0, 0.0058):
+        for k in range(nn + 1):
+            th = th0 + (th1 - th0) * k / nn
+            strap.append((0.0938 * math.cos(th), cy + 0.1108 * math.sin(th), K["cord_z"] + dz))
+    ob = mkobj("帽·风带", strap, [(k, k + 1, nn + 2 + k, nn + 1 + k) for k in range(nn)],
+               None, smooth=False, recalc=False)
+    ob.data.materials.clear()
+    ob.data.materials.append(GOLD_MAT)
+    for sx in (1, -1):
+        th = math.radians(-38 if sx > 0 else -142)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.0068,
+                                             location=(0.0942 * math.cos(th),
+                                                       cy + 0.1112 * math.sin(th), K["cord_z"] + 0.004))
+        o2 = bpy.context.object
+        o2.scale = (1.0, 1.0, 0.62)
+        o2.data.materials.append(GOLD_MAT)
+        o2.name = f"帽·风带扣{'L' if sx > 0 else 'R'}"
+    bs = star("帽徽·星", (0, cy - (K["band_b"] + 0.008), K["badge_z"]), 0.028, 0.008)
+    bs.data.materials.clear()
+    bs.data.materials.append(GOLD_MAT)
+
+
+def band(name, z0, z1, a0, b0, a1, b1, thick, matkey, n=64, cy=0.0):
+    o0 = cring(z0, a0, b0, cy, 0.0, n)
+    o1 = cring(z1, a1, b1, cy, 0.0, n)
+    i0 = cring(z0, a0 - thick, b0 - thick, cy, 0.0, n)
+    i1 = cring(z1, a1 - thick, b1 - thick, cy, 0.0, n)
+    verts = o0 + o1 + i0 + i1
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, n + j, n + i))
+        faces.append((2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j))
+        faces.append((n + i, n + j, 3 * n + j, 3 * n + i))
+        faces.append((j, i, 2 * n + i, 2 * n + j))
+    ob = mkobj(name, verts, faces, None)
+    if matkey == "imperial_red":
+        ob.data.materials.clear()
+        ob.data.materials.append(RED_MAT)
+    return ob
+
+
+# ---------------------------------------------------------------- 配色材质 + 装鞋/帽
+COAT_MAT = mat
+
+
+def _mat(name, hexstr, rough, metal=0.0):
+    m2 = bpy.data.materials.new(name)
+    m2.use_nodes = True
+    pb2 = [x for x in m2.node_tree.nodes if x.type == "BSDF_PRINCIPLED"][0]
+    c2 = D.srgb_lin(hexstr)
+    pb2.inputs["Base Color"].default_value = (*c2, 1.0)
+    pb2.inputs["Roughness"].default_value = rough
+    pb2.inputs["Metallic"].default_value = metal
+    return m2
+
+
+GOLD_MAT = _mat("GOLD", D.SRGB["gold_light"], 0.34, 0.95)
+RED_MAT = _mat("IMPERIAL_RED", D.SRGB["imperial_red"], 0.60)
+SHOE_X = foot_center_x()
+print("SHOE_X %.4f" % SHOE_X)
+build_shoes()
+build_cap()
+print("SHOES+CAP built")
+
+# ---------------------------------------------------------------- 腰带 + 肩章
+def coat_half_at(z, tol=0.008):
+    """量穿衣后某高度的半宽（评估后网格），用于腰带/肩章贴面。"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    xs = []
+    for ob in bpy.data.objects:
+        if ob.type != "MESH" or not (ob.name.startswith("Human") or ob.name.startswith("大氅")):
+            continue
+        ev = ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        for v in me.vertices:
+            w = ob.matrix_world @ v.co
+            if abs(w.z - z) < tol:
+                xs.append((w.x, w.y))
+        ev.to_mesh_clear()
+    if not xs:
+        return 0.16, -0.01
+    return max(abs(x) for x, _ in xs), (min(y for _, y in xs) + max(y for _, y in xs)) / 2
+
+
+def build_belt():
+    """腰带 + 方形金扣 + 帅星（参考照的核心识别件，西装本身没有）。"""
+    z = 1.075
+    # 实测：腰部躯干半宽 ≈0.17（coat_half_at 会把垂下来的袖子算进来，故直接给量好的值）
+    a, b, cy = 0.176, 0.140, -0.015
+    h = 0.058
+    band = bpy.data.materials.new("BELT_PATENT")
+    band.use_nodes = True
+    bp = [x for x in band.node_tree.nodes if x.type == "BSDF_PRINCIPLED"][0]
+    bp.inputs["Base Color"].default_value = (*D.srgb_lin(D.SRGB["patent"]), 1.0)
+    bp.inputs["Roughness"].default_value = 0.30
+    ob = band_mesh("大氅·腰带", z - h / 2, z + h / 2, a, b, a, b, 0.008, 72, cy)
+    ob.data.materials.clear()
+    ob.data.materials.append(band)
+    # 金扣
+    plate = box("腰带·金扣", (0.0, cy - b - 0.006, z), (0.104, 0.014, 0.070), bevel=0.004)
+    plate.data.materials.clear()
+    plate.data.materials.append(GOLD_MAT)
+    st = star("腰带·帅星", (0.0, cy - b - 0.014, z), 0.026, 0.006)
+    st.data.materials.clear()
+    st.data.materials.append(GOLD_MAT)
+
+
+def band_mesh(name, z0, z1, a0, b0, a1, b1, thick, n, cy):
+    o0 = cring(z0, a0, b0, cy, 0.0, n)
+    o1 = cring(z1, a1, b1, cy, 0.0, n)
+    i0 = cring(z0, a0 - thick, b0 - thick, cy, 0.0, n)
+    i1 = cring(z1, a1 - thick, b1 - thick, cy, 0.0, n)
+    verts = o0 + o1 + i0 + i1
+    faces = []
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((i, j, n + j, n + i))
+        faces.append((2 * n + j, 2 * n + i, 3 * n + i, 3 * n + j))
+        faces.append((n + i, n + j, 3 * n + j, 3 * n + i))
+        faces.append((j, i, 2 * n + i, 2 * n + j))
+    return mkobj(name, verts, faces, None)
+
+
+def build_boards():
+    """肩章：沿肩坡外倾的板（长 130 / 宽 52 / 厚 12 mm）+ 三道金杠 + 外端帅星。
+
+    位置由实测肩线定：内端 (±0.078, z 1.548)、外端 (±0.196, z 1.512)。
+    """
+    LEN, WID, THK = 0.130, 0.052, 0.012
+    for sx in (1, -1):
+        p_in = Vector((sx * 0.074, -0.010, 1.556))
+        p_out = Vector((sx * 0.192, -0.010, 1.520))
+        d = (p_out - p_in).normalized()
+        side = Vector((0, 1, 0))
+        nrm = d.cross(side).normalized()
+        p_in = p_in - d * 0.012
+        p_out = p_in + d * LEN
+        corners = [p_in - side * WID / 2, p_in + side * WID / 2,
+                   p_out + side * WID / 2, p_out - side * WID / 2]
+        top = corners + [c + nrm * THK for c in corners]
+        bottom = [c for c in corners]
+        verts = top + bottom
+        faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
+                 (2, 3, 7, 6), (3, 0, 4, 7)]
+        faces = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2),
+                 (2, 6, 7, 3), (3, 7, 4, 0)]
+        ob = mkobj(f"肩章{sx}", verts, faces, None, smooth=False)
+        # 三道金杠：横跨板宽，沿板长均布
+        for k, u in enumerate((0.24, 0.50, 0.76)):
+            c = p_in + d * (LEN * u)
+            q = [c - side * WID * 0.46, c + side * WID * 0.46,
+                 c + side * WID * 0.46 + d * 0.011, c - side * WID * 0.46 + d * 0.011]
+            q = [p + nrm * (THK + 0.0015) for p in q]
+            bar = mkobj(f"肩章金杠{sx}{k}", q, [(0, 1, 2, 3)], None, smooth=False, recalc=False)
+            bar.data.materials.clear()
+            bar.data.materials.append(GOLD_MAT)
+        # 外端帅星
+        c = p_in + d * (LEN * 0.90) + nrm * (THK + 0.002)
+        s2 = star(f"肩章帅星{sx}", (c.x, c.y, c.z), 0.017, 0.005)
+        s2.data.materials.clear()
+        s2.data.materials.append(GOLD_MAT)
+
+
+build_belt()
+build_boards()
+print("BELT+BOARDS built")
 
 # ---------------------------------------------------------------- 相机/灯/渲染
 
@@ -170,6 +549,7 @@ area("rim", (0.4, 3.0, 2.2), (math.radians(-58), 0, math.radians(8)), 1.6, 90, (
 SHOTS = [
     ("四分之三", (2.45, -3.40, 1.90), (0, 0, 0.98), 72, 0.80),
     ("正面", (0, -6.0, 0.95), (0, 0, 0.95), 0, 0.72),
+    ("侧面", (6.0, 0, 0.95), (0, 0, 0.95), 0, 0.72),
 ]
 for name, loc, tgt, lens, ar in SHOTS:
     cam.location = loc
