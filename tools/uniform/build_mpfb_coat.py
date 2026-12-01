@@ -267,9 +267,32 @@ def build_shoes():
 
 
 # ---------------------------------------------------------------- 大檐帽（07 式）
-CAP2 = dict(band_bottom=1.756, band_top=1.790, band_a=0.094, band_b=0.112, cy=-0.046,
-            crown_top=1.870, visor_out=0.064, visor_drop=0.022, visor_t=0.013,
-            cord_z=1.7620, badge_z=1.779, tilt=0.0)
+def cap_params():
+    """帽子参数**从头骨现算**，不再手填——头部一改（头身比调整）帽子自动跟上。
+
+    量三样：帽墙高度的头半宽 / 前后缘分界（圆心）/ 头顶；帽墙底取「头顶下 116 mm」（约眉上）。
+    """
+    base = [o for o in bpy.data.objects
+            if o.type == "MESH" and o.name.startswith("Human") and "suit" not in o.name.lower()][0]
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = base.evaluated_get(dg)
+    me = ev.to_mesh()
+    W = [base.matrix_world @ v.co for v in me.vertices]
+    ev.to_mesh_clear()
+    top = max(v.z for v in W)
+    bz = top - 0.116
+    sel = [v for v in W if abs(v.z - bz) < 0.010 and abs(v.x) < 0.18]
+    a = (max(v.x for v in sel) - min(v.x for v in sel)) / 2 + 0.006
+    y0, y1 = min(v.y for v in sel), max(v.y for v in sel)
+    b = (y1 - y0) / 2 + 0.006
+    cy = (y0 + y1) / 2
+    print("CAPFIT top=%.3f band_z=%.3f a=%.3f b=%.3f cy=%.3f" % (top, bz, a, b, cy))
+    return dict(band_bottom=bz, band_top=bz + 0.034, band_a=a, band_b=b, cy=cy,
+                crown_top=top + 0.010, visor_out=0.064, visor_drop=0.022, visor_t=0.013,
+                cord_z=bz + 0.006, badge_z=bz + 0.023, tilt=0.0)
+
+
+CAP2 = None
 
 
 def build_cap():
@@ -282,12 +305,12 @@ def build_cap():
     band("帽·墙", K["band_bottom"], K["band_top"], K["band_a"], K["band_b"],
          K["band_a"], K["band_b"], 0.005, "imperial_red", n=72, cy=cy)
     rings = [cring(K["band_top"] - 0.001, K["band_a"] + 0.003, K["band_b"] + 0.003, cy, K["tilt"]),
-             cring(1.800, K["band_a"] + 0.006, K["band_b"] + 0.006, cy, K["tilt"]),
-             cring(1.812, K["band_a"] + 0.022, K["band_b"] + 0.019, cy, K["tilt"]),
-             cring(1.824, K["band_a"] + 0.032, K["band_b"] + 0.028, cy, K["tilt"]),
-             cring(1.838, K["band_a"] + 0.037, K["band_b"] + 0.031, cy, K["tilt"]),
-             cring(1.852, K["band_a"] + 0.036, K["band_b"] + 0.030, cy, K["tilt"]),
-             cring(1.862, K["band_a"] + 0.029, K["band_b"] + 0.024, cy, K["tilt"]),
+             cring(K["band_top"] + 0.010, K["band_a"] + 0.006, K["band_b"] + 0.006, cy, K["tilt"]),
+             cring(K["band_top"] + 0.022, K["band_a"] + 0.022, K["band_b"] + 0.019, cy, K["tilt"]),
+             cring(K["band_top"] + 0.034, K["band_a"] + 0.032, K["band_b"] + 0.028, cy, K["tilt"]),
+             cring(K["band_top"] + 0.048, K["band_a"] + 0.037, K["band_b"] + 0.031, cy, K["tilt"]),
+             cring(K["band_top"] + 0.062, K["band_a"] + 0.036, K["band_b"] + 0.030, cy, K["tilt"]),
+             cring(K["band_top"] + 0.072, K["band_a"] + 0.029, K["band_b"] + 0.024, cy, K["tilt"]),
              cring(K["crown_top"], K["band_a"] + 0.014, K["band_b"] + 0.007, cy, K["tilt"])]
     add_grid("帽·冠", rings, closed=True)
     ta, tb = K["band_a"] + 0.014, K["band_b"] + 0.007
@@ -329,7 +352,7 @@ def build_cap():
     for dz in (0.0, 0.0058):
         for k in range(nn + 1):
             th = th0 + (th1 - th0) * k / nn
-            strap.append((0.0938 * math.cos(th), cy + 0.1108 * math.sin(th), K["cord_z"] + dz))
+            strap.append(((K["band_a"] + 0.004) * math.cos(th), cy + (K["band_b"] + 0.004) * math.sin(th), K["cord_z"] + dz))
     ob = mkobj("帽·风带", strap, [(k, k + 1, nn + 2 + k, nn + 1 + k) for k in range(nn)],
                None, smooth=False, recalc=False)
     ob.data.materials.clear()
@@ -337,8 +360,8 @@ def build_cap():
     for sx in (1, -1):
         th = math.radians(-38 if sx > 0 else -142)
         bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=10, radius=0.0068,
-                                             location=(0.0942 * math.cos(th),
-                                                       cy + 0.1112 * math.sin(th), K["cord_z"] + 0.004))
+                                             location=((K["band_a"] + 0.005) * math.cos(th),
+                                                       cy + (K["band_b"] + 0.005) * math.sin(th), K["cord_z"] + 0.004))
         o2 = bpy.context.object
         o2.scale = (1.0, 1.0, 0.62)
         o2.data.materials.append(GOLD_MAT)
@@ -385,6 +408,7 @@ def _mat(name, hexstr, rough, metal=0.0):
 
 GOLD_MAT = _mat("GOLD", D.SRGB["gold_light"], 0.34, 0.95)
 RED_MAT = _mat("IMPERIAL_RED", D.SRGB["imperial_red"], 0.60)
+CAP2 = cap_params()
 SHOE_X = foot_center_x()
 print("SHOE_X %.4f" % SHOE_X)
 build_shoes()
