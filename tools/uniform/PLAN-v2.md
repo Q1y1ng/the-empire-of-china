@@ -226,3 +226,32 @@ py -3 tools/audit/fit_iou.py --render "$TEMP/silh/军礼服(2026)·元帅·v2·�
 且帽子是硬质件，本来就该按坐标建（现已是 07 式形制）。
 
 **保留不动的部分**：肩章（`ref_spec` 4/4 PASS）、`fit_iou` 判据（0.9225 PASS）、配色与材质表、`uniform_data` 量体。
+
+
+### 14.1 安装与实测（2026-12-02 00:00，作者授权后）
+
+**两处踩坑，记下来省下一轮**：
+
+1. **MPFB 的资产目录不是 `<版本>\mpfb\data`**，而是 `%APPDATA%\Blender Foundation\Blender\5.3\extensions\.user\user_default\mpfb\data`
+   （`LocationService.get_user_data()` 的返回值）。解到前者会报 `mhclo does not exist`，但目录看起来完全正常。
+2. **`create_human` 读的是 scene 属性 `MPFB_NH_*`**（`MPFB_NH_phenotype_gender` / `_height` / `_race` / `_influence` / `_scale_factor`），不是 `MPFB_HUMAN_*`。
+
+**Devil Designer**：装上了（`extensions/user_default/devil_designer`），但它是**交互式 2D 编辑器，没有公开算子**（`SPEC.md` 明写「不要加 N-panel」、设计以 Bezier 纸样为唯一真源），
+agent 无法无头驱动。要用它得作者本人操作，或以后写脚本直接构它的纸样数据。
+
+**已跑通**（`tools/uniform/build_mpfb_char.py` → `build_mpfb_coat.py`）：
+
+| 步骤 | 实测 |
+| --- | --- |
+| 建人 | `MPFB_NH_*` 设为男/asian/高，原始网格高 2.3304 m，按 k=0.7982 缩放到 **1.8600 m** |
+| 穿西装 | `HumanService.add_mhclo_asset(...)` 一步完成拟合，**5393 顶点**，袖窿/驳头/扣位/下摆齐全 |
+| 西装对象 | **上衣与裤子在同一个对象里**；裤子在 z 0.075–0.967，上衣下摆边界环在 **z≈0.967、半宽 0.170**（48 条开放边） |
+| 改大衣 | 沿下摆逐环向下挤出到 0.455、外扩到半宽 0.222（= 参考照摆围），10 步 |
+
+**这一步的质量差别**：西装是裁缝结构（领座、驳头折线、袖山弧、扣位、腰省都在），与 `build_v2.py` 的剖面放样不是一个层次。
+
+**当前缺陷（`build/preview/军礼服·MPFB底·*.webp`）**：
+1. 下摆挤成了**喇叭裙**，腰节处有硬台阶——只做了径向外扩，没按人台做纵向的收放。
+2. 右侧有一条**挂下来的黑带**：下摆边界环不只是一圈，混进了前襟/开衩的竖边，被一起挤出去了。
+3. A-pose（MPFB 默认），不是我们要的垂臂站姿；脚是赤脚，没有皮鞋。
+4. 头是默认秃头，没有头发与帽。
