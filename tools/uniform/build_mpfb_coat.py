@@ -520,6 +520,106 @@ build_belt()
 build_boards()
 print("BELT+BOARDS built")
 
+def build_front_trim():
+    """前襟金边：直接沿西装**真实的边界顶点链**铺管（不自己编曲线）。
+
+    西装最大的边界环（159 点）是「后领口 → 左驳头边 → 下摆 → 右前襟边 → 回到领口」。
+    实测：i≈16–50 是左驳头边（z 1.581→1.216），i≈112–148 是右前襟边（z 1.09→1.55）。
+    沿每条边取顶点、按相邻面法线外推 2.5 mm 铺一根 3.2 mm 金管。
+    """
+    import bmesh
+    from mathutils import Vector as V
+
+    suit = [o for o in bpy.data.objects if o.type == "MESH" and "suit" in o.name.lower()][0]
+    bm = bmesh.new()
+    bm.from_mesh(suit.data)
+    bnd = [e for e in bm.edges if len(e.link_faces) == 1]
+    seen = set()
+    loops = []
+    for e in bnd:
+        if e in seen:
+            continue
+        stack = [e]
+        comp = []
+        while stack:
+            x = stack.pop()
+            if x in seen:
+                continue
+            seen.add(x)
+            comp.append(x)
+            for v in x.verts:
+                for e2 in v.link_edges:
+                    if e2 in bnd and e2 not in seen:
+                        stack.append(e2)
+        loops.append(comp)
+    loop = max(loops, key=len)
+    face_n = {}
+    for e in loop:
+        if e.link_faces:
+            face_n[e] = e.link_faces[0].normal.copy()
+    adj = {}
+    for e in loop:
+        a, b = e.verts
+        adj.setdefault(a, []).append(b)
+        adj.setdefault(b, []).append(a)
+    start = next(iter(adj))
+    seq = [start]
+    prev, cur = None, start
+    while True:
+        nxts = [v for v in adj[cur] if v is not prev]
+        if not nxts:
+            break
+        nxt = nxts[0]
+        if nxt is start:
+            break
+        seq.append(nxt)
+        prev, cur = cur, nxt
+    print("前襟金边：边界环 %d 点" % len(seq))
+
+    for lo, hi in ((16, 50), (112, 148)):
+        sub = seq[lo:hi]
+        if len(sub) < 4:
+            continue
+        path, radii = [], []
+        for v in sub:
+            n = V((0, 0, 0))
+            for e in v.link_edges:
+                if e in face_n:
+                    n += face_n[e]
+            if n.length < 1e-6:
+                n = V((0, -1, 0))
+            n.normalize()
+            path.append(tuple(v.co + n * 0.0025))
+            radii.append(0.0032)
+        # 铺管（与 build_v2 同法：沿路径建环，y 压 0.84 无所谓，这里用全圆）
+        n = 8
+        rings = []
+        for k, p in enumerate(path):
+            p = V(p)
+            if k == 0:
+                t = (V(path[1]) - p).normalized()
+            elif k == len(path) - 1:
+                t = (p - V(path[-2])).normalized()
+            else:
+                t = (V(path[k + 1]) - V(path[k - 1])).normalized()
+            ref = V((0, 1, 0))
+            if abs(t.dot(ref)) > 0.9:
+                ref = V((0, 0, 1))
+            u = t.cross(ref).normalized()
+            w = u.cross(t).normalized()
+            r = radii[k]
+            rings.append([tuple(p + u * (r * math.cos(2 * math.pi * i / n))
+                                + w * (r * math.sin(2 * math.pi * i / n))) for i in range(n)])
+        ob = add_grid(f"前襟金边{lo}", rings, closed=True, cap_ends=True)
+        ob.data.materials.clear()
+        ob.data.materials.append(GOLD_MAT)
+    bm.free()
+
+
+build_front_trim()
+print("TRIM built")
+
+
 # ---------------------------------------------------------------- 相机/灯/渲染
 
 
