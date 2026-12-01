@@ -450,42 +450,68 @@ def band_mesh(name, z0, z1, a0, b0, a1, b1, thick, n, cy):
     return mkobj(name, verts, faces, None)
 
 
-def build_boards():
-    """肩章：沿肩坡外倾的板（长 130 / 宽 52 / 厚 12 mm）+ 三道金杠 + 外端帅星。
+def shoulder_surface(sx, x_from=0.070, x_to=0.184, n=7, y_lo=-0.085, y_hi=-0.005):
+    """沿肩坡采样西装上表面：给定 x 区间，返回 [(x, z_top)]（y 限定在肩面附近，避开领子与袖子）。"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    suit = [o for o in bpy.data.objects if o.type == "MESH" and "suit" in o.name.lower()][0]
+    ev = suit.evaluated_get(dg)
+    me = ev.to_mesh()
+    pts = [suit.matrix_world @ v.co for v in me.vertices]
+    ev.to_mesh_clear()
+    out = []
+    for k in range(n):
+        x = x_from + (x_to - x_from) * k / (n - 1)
+        band = [p for p in pts if abs(abs(p.x) - x) < 0.012 and y_lo < p.y < y_hi]
+        if band:
+            out.append((x, max(p.z for p in band)))
+    return out
 
-    位置由实测肩线定：内端 (±0.078, z 1.548)、外端 (±0.196, z 1.512)。
-    """
-    LEN, WID, THK = 0.130, 0.052, 0.012
+
+def build_boards():
+    """肩章：沿实测肩面放样（不再用固定斜线，之前整块埋在西装肩里没露出来）。"""
+    WID, THK = 0.052, 0.010
     for sx in (1, -1):
-        p_in = Vector((sx * 0.074, -0.010, 1.556))
-        p_out = Vector((sx * 0.192, -0.010, 1.520))
-        d = (p_out - p_in).normalized()
-        side = Vector((0, 1, 0))
-        nrm = d.cross(side).normalized()
-        p_in = p_in - d * 0.012
-        p_out = p_in + d * LEN
-        corners = [p_in - side * WID / 2, p_in + side * WID / 2,
-                   p_out + side * WID / 2, p_out - side * WID / 2]
-        top = corners + [c + nrm * THK for c in corners]
-        bottom = [c for c in corners]
-        verts = top + bottom
-        faces = [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5),
-                 (2, 3, 7, 6), (3, 0, 4, 7)]
-        faces = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2),
-                 (2, 6, 7, 3), (3, 7, 4, 0)]
+        surf = shoulder_surface(sx)
+        if len(surf) < 3:
+            print("肩面采样失败", sx)
+            continue
+        # 内端缩进 8 mm，外端收在肩头
+        pts = [(x * sx, z) for x, z in surf]
+        verts, faces = [], []
+        for x, z in pts:
+            verts.append((x, -0.052, z + 0.002))
+            verts.append((x, 0.002, z + 0.002))
+        for k in range(len(pts) - 1):
+            faces.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
+        # 加厚成板
+        m = len(verts)
+        for x, z in pts:
+            verts.append((x, -0.052, z + 0.002 + THK))
+            verts.append((x, 0.002, z + 0.002 + THK))
+        for k in range(len(pts) - 1):
+            faces.append((m + 2 * k + 2, m + 2 * k + 3, m + 2 * k + 1, m + 2 * k))
+        for k in range(len(pts) - 1):
+            faces.append((2 * k, 2 * k + 2, m + 2 * k + 2, m + 2 * k))
+            faces.append((2 * k + 1, m + 2 * k + 1, m + 2 * k + 3, 2 * k + 3))
+        faces.append((0, m, m + 1, 1))
+        last = 2 * (len(pts) - 1)
+        faces.append((last, last + 1, m + last + 1, m + last))
         ob = mkobj(f"肩章{sx}", verts, faces, None, smooth=False)
-        # 三道金杠：横跨板宽，沿板长均布
-        for k, u in enumerate((0.24, 0.50, 0.76)):
-            c = p_in + d * (LEN * u)
-            q = [c - side * WID * 0.46, c + side * WID * 0.46,
-                 c + side * WID * 0.46 + d * 0.011, c - side * WID * 0.46 + d * 0.011]
-            q = [p + nrm * (THK + 0.0015) for p in q]
+        ob.data.materials.clear()
+        ob.data.materials.append(COAT_MAT)   # 玄黑板（红线是走边，不是整块）
+        # 三道金杠
+        for k, u in enumerate((0.26, 0.52, 0.78)):
+            idx = int(round(u * (len(pts) - 1)))
+            x, z = pts[idx]
+            zz = z + 0.002 + THK + 0.0015
+            q = [(x - 0.006, -0.050, zz), (x + 0.006, -0.050, zz),
+                 (x + 0.006, 0.000, zz), (x - 0.006, 0.000, zz)]
             bar = mkobj(f"肩章金杠{sx}{k}", q, [(0, 1, 2, 3)], None, smooth=False, recalc=False)
             bar.data.materials.clear()
             bar.data.materials.append(GOLD_MAT)
         # 外端帅星
-        c = p_in + d * (LEN * 0.90) + nrm * (THK + 0.002)
-        s2 = star(f"肩章帅星{sx}", (c.x, c.y, c.z), 0.017, 0.005)
+        x, z = pts[-1]
+        s2 = star(f"肩章帅星{sx}", (x * 0.94, -0.025, z + 0.002 + THK + 0.002), 0.016, 0.005)
         s2.data.materials.clear()
         s2.data.materials.append(GOLD_MAT)
 

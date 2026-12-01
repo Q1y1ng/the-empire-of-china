@@ -26,7 +26,8 @@ _argv = _sys.argv[_sys.argv.index("--") + 1:] if "--" in _sys.argv else []
 _opts = {}
 for _i in range(0, len(_argv) - 1, 2):
     _opts[_argv[_i].lstrip("-")] = _argv[_i + 1]
-ARM_DROP_DEG = float(_opts.get("arm", 36.0))
+ARM_DROP_DEG = float(_opts.get("arm", 30.0))
+ARM2_DEG = float(_opts.get("arm2", 12.0))   # 前臂再收的量
 LEG_IN_DEG = float(_opts.get("leg", 7.0))       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
 
 for o in list(bpy.data.objects):
@@ -79,13 +80,13 @@ if rig:
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="POSE")
     for side, sign in (("L", 1.0), ("R", -1.0)):   # +X 侧为 .L；绕 Y 正向把 +X 压向 −Z
-        for bname in ("upperarm01." + side,):
+        for bname, deg in (("upperarm01." + side, ARM_DROP_DEG), ("lowerarm01." + side, ARM2_DEG)):
             pb = rig.pose.bones.get(bname)
             if not pb:
                 print("缺少骨骼", bname)
                 continue
             piv = pb.matrix.translation.copy()
-            R = Matrix.Rotation(math.radians(ARM_DROP_DEG * sign), 4, "Y")
+            R = Matrix.Rotation(math.radians(deg * sign), 4, "Y")
             pb.matrix = Matrix.Translation(piv) @ R @ Matrix.Translation(-piv) @ pb.matrix
             bpy.context.view_layer.update()
     for side, sign in (("L", 1.0), ("R", -1.0)):
@@ -114,7 +115,7 @@ _m = _ev.to_mesh()
 _W = [base.matrix_world @ v.co for v in _m.vertices]
 _ev.to_mesh_clear()
 _ztop = max(v.z for v in _W)
-print("PROFILE arm=%.1f leg=%.1f  ztop=%.3f" % (ARM_DROP_DEG, LEG_IN_DEG, _ztop))
+print("PROFILE arm=%.1f arm2=%.1f leg=%.1f  ztop=%.3f" % (ARM_DROP_DEG, ARM2_DEG, LEG_IN_DEG, _ztop))
 for _f in (0.10, 0.25, 0.40, 0.55, 0.70, 0.85):
     _z = _f * _ztop
     _sel = [v for v in _W if abs(v.z - _z) < 0.006]
