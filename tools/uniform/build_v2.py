@@ -451,7 +451,7 @@ build_belt()
 def build_boards():
     """肩章板：52×130 mm 黑底板 + 三道金杠 + 外端帅星，随肩坡外倾 26°。"""
     for sx in (1, -1):
-        Mat = Matrix.Translation((sx * 0.150, 0.0, 1.556)) @ Matrix.Rotation(math.radians(sx * 26), 4, "Y")
+        Mat = Matrix.Translation((sx * 0.150, 0.0, 1.556)) @ Matrix.Rotation(math.radians(sx * 28.5), 4, "Y")
 
         def cube(name, dims, loc, matkey):
             bpy.ops.mesh.primitive_cube_add(size=1)
