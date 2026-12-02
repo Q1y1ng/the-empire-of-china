@@ -175,8 +175,8 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
     s.append('<rect x="14" y="14" width="%d" height="%d" rx="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>' % (W - 28, H - 28))
     s.append('<rect x="21" y="21" width="%d" height="%d" rx="5" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.75"/>' % (W - 42, H - 42))
     # 挂绳孔
-    s.append('<rect x="352" y="20" width="56" height="12" rx="6" fill="#0B0E14" stroke="#C9A227" stroke-width="1"/>')
-    s.append('<rect x="355" y="23" width="50" height="6" rx="3" fill="#05070A"/>')
+    s.append('<rect x="672" y="22" width="52" height="11" rx="5.5" fill="#0B0E14" stroke="#C9A227" stroke-width="1"/>')
+    s.append('<rect x="675" y="25" width="46" height="5" rx="2.5" fill="#05070A"/>')
     # 顶栏
     s.append('<circle cx="68" cy="68" r="22" fill="#6E0A12" stroke="url(#gold)" stroke-width="1.5"/>')
     s.append(emblem_gold(68, 68, 20))
@@ -187,8 +187,8 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
     s.append('<text x="45" y="148" font-size="48" letter-spacing="10" fill="url(#namefade)" font-family="KaiTi, STKaiti, SimSun, serif" filter="url(#engrave)">%s</text>' % name)
     s.append('<text x="45" y="182" font-size="20" letter-spacing="2" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
     # 编号块：多行 14 位
-    s.append('<text x="45" y="212" font-size="9" letter-spacing="3" fill="#B8A878">岗 位 编 号（按品级降序）</text>')
-    y = 228
+    s.append('<text x="45" y="200" font-size="9" letter-spacing="3" fill="#B8A878">岗 位 编 号（按品级降序）</text>')
+    y = 230
     for seg, label in rows:
         x = 45
         # 七段
@@ -204,8 +204,8 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
     # 品级牌（右侧，垂直居中于三行）
     cw, gap = 42.0, 4.0
     px = 489
-    py = 228 - 24 + 42
-    py = (228 + (228 + 80)) / 2 - cw / 2
+    py = 230 - 24 + 42
+    py = (230 + (230 + 80)) / 2 - cw / 2
     for i in range(5):
         gx = px + i * (cw + gap)
         s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="url(#redchip)" stroke="url(#gold)" stroke-width="1.8"/>' % (gx, py, cw, cw))
