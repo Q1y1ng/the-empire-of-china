@@ -127,3 +127,107 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院总理",
+                     rows=None, stars=5, grade_text="一 品"):
+    """并列版：多行 14 位岗位号竖排，品级牌右侧垂直居中，不压字号。"""
+    W, H = 900, 480
+    if rows is None:
+        rows = [
+            ("00000001010001", "主岗 · 政治局常委会"),
+            ("00000003000001", "兼一 · 国务院"),
+            ("00000002010001", "兼二 · 议会常委会"),
+        ]
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="SimSun, Songti SC, serif">' % (W, H, W, H)]
+    s.append("""<defs>
+<linearGradient id="metal" x1="0" y1="0" x2="0.55" y2="1">
+  <stop offset="0" stop-color="#2E3546"/><stop offset="0.45" stop-color="#1E2430"/>
+  <stop offset="0.7" stop-color="#252C3B"/><stop offset="1" stop-color="#141922"/>
+</linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+  <stop offset="0.28" stop-color="#FFFFFF" stop-opacity="0.02"/>
+  <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.10"/>
+  <stop offset="0.75" stop-color="#FFFFFF" stop-opacity="0.00"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#F7E7B0"/><stop offset="0.42" stop-color="#D9B44A"/>
+  <stop offset="0.72" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6D1F"/>
+</linearGradient>
+<linearGradient id="redchip" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#E0263A"/><stop offset="0.45" stop-color="#C8102E"/><stop offset="1" stop-color="#8C0A1C"/>
+</linearGradient>
+<linearGradient id="namefade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F2ECDC"/><stop offset="1" stop-color="#CFC6AE"/>
+</linearGradient>
+<pattern id="brush" width="9" height="3" patternUnits="userSpaceOnUse">
+  <rect width="9" height="1" fill="#FFFFFF" opacity="0.035"/>
+</pattern>
+<filter id="engrave" x="-10%" y="-10%" width="120%" height="120%">
+  <feDropShadow dx="0" dy="1.2" stdDeviation="0.4" flood-color="#000" flood-opacity="0.6"/>
+</filter>
+</defs>""")
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#metal)"/>' % (W, H))
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#brush)"/>' % (W, H))
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#sheen)"/>' % (W, H))
+    s.append('<rect x="14" y="14" width="%d" height="%d" rx="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>' % (W - 28, H - 28))
+    s.append('<rect x="21" y="21" width="%d" height="%d" rx="5" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.75"/>' % (W - 42, H - 42))
+    # 挂绳孔
+    s.append('<rect x="446" y="22" width="56" height="12" rx="6" fill="#0B0E14" stroke="#C9A227" stroke-width="1"/>')
+    s.append('<rect x="449" y="25" width="50" height="6" rx="3" fill="#05070A"/>')
+    # 顶栏
+    s.append('<circle cx="68" cy="58" r="24" fill="#6E0A12" stroke="url(#gold)" stroke-width="1.5"/>')
+    s.append(emblem_gold(68, 58, 22))
+    s.append('<text x="106" y="52" font-size="18" letter-spacing="1.2" fill="url(#gold)" font-family="KaiTi, STKaiti, SimSun, serif" font-weight="bold">中华帝国政府公职人员工作证</text>')
+    s.append('<text x="108" y="70" font-size="7.5" letter-spacing="3" fill="#8A7A5A">GOVERNMENT SERVICE IDENTITY CARD</text>')
+    s.append('<line x1="46" y1="88" x2="854" y2="88" stroke="url(#gold)" stroke-width="0.9" opacity="0.8"/>')
+    # 姓名 / 职务
+    s.append('<text x="46" y="146" font-size="56" letter-spacing="10" fill="url(#namefade)" font-family="KaiTi, STKaiti, SimSun, serif" filter="url(#engrave)">%s</text>' % name)
+    s.append('<text x="50" y="186" font-size="22" letter-spacing="2" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
+    # 编号块：多行 14 位
+    s.append('<text x="46" y="220" font-size="9.5" letter-spacing="3" fill="#B8A878">岗 位 编 号（按品级降序）</text>')
+    y = 244
+    for seg, label in rows:
+        x = 46
+        # 七段
+        widths = [1, 1, 2, 2, 2, 2, 4]
+        idx = 0
+        for w in widths:
+            part = seg[idx:idx + w]
+            idx += w
+            s.append('<text x="%.1f" y="%d" font-size="27" fill="#F6F1E6" font-family="Consolas, Courier New, monospace" filter="url(#engrave)">%s</text>' % (x, y, part))
+            x += w * 16.6 + 5
+        s.append('<text x="%.1f" y="%d" font-size="12" fill="#9A8A6A">%s</text>' % (x + 6, y, label))
+        y += 42
+    # 品级牌（右侧，垂直居中于三行）
+    cw, gap = 42.0, 4.0
+    px = 500
+    py = 244 - 24 + 42   # 居中于 244..328
+    py = (244 + (244 + 84)) / 2 - cw / 2
+    for i in range(5):
+        gx = px + i * (cw + gap)
+        s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="url(#redchip)" stroke="url(#gold)" stroke-width="1.8"/>' % (gx, py, cw, cw))
+        s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.9" opacity="0.24"/>' % (gx + 4, py + 4, gx + cw - 4, py + 4))
+        if i >= 5 - stars:
+            s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(gx + cw / 2, py + cw / 2, 11.5))
+    # 底部
+    s.append('<line x1="46" y1="404" x2="854" y2="404" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
+    s.append('<text x="46" y="434" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
+    s.append('<text x="854" y="434" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
+    s.append('</svg>')
+    return "".join(s)
+
+
+def main_stack():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    p = os.path.join(OUT_DIR, "胸牌-兼任-并列.svg")
+    with open(p, "w", encoding="utf-8") as f:
+        f.write(badge_stack_svg())
+    print("written:", p)
+
+
+if __name__ == "__main__":
+    main()
+    main_stack()
