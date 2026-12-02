@@ -111,8 +111,8 @@ def badge_dual_svg(name="陈秉衡", post="中央政治局常委 · 国务院总
     s.append('<text x="352" y="330" font-size="10.5" letter-spacing="1" fill="#8A7A5A">国务院总理（一岗一号，档案列全）</text>')
     # 底部
     s.append('<line x1="48" y1="404" x2="808" y2="404" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
-    s.append('<text x="48" y="434" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
-    s.append('<text x="808" y="434" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
+    s.append('<text x="48" y="402" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
+    s.append('<text x="808" y="402" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append('</svg>')
     return "".join(s)
 
@@ -132,7 +132,7 @@ if __name__ == "__main__":
 def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院总理",
                      rows=None, stars=5, grade_text="一 品"):
     """并列版：多行 14 位岗位号竖排，品级牌右侧垂直居中，不压字号。"""
-    W, H = 900, 480
+    W, H = 900, 440
     if rows is None:
         rows = [
             ("00000001010001", "主岗 · 政治局常委会"),
@@ -213,9 +213,9 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
         if i >= 5 - stars:
             s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(gx + cw / 2, py + cw / 2, 11.5))
     # 底部
-    s.append('<line x1="46" y1="404" x2="854" y2="404" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
-    s.append('<text x="46" y="434" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
-    s.append('<text x="854" y="434" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
+    s.append('<line x1="46" y1="372" x2="854" y2="372" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
+    s.append('<text x="46" y="402" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
+    s.append('<text x="854" y="402" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append('</svg>')
     return "".join(s)
 
