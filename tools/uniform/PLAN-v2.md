@@ -380,3 +380,20 @@ agent 无法无头驱动。要用它得作者本人操作，或以后写脚本�
 
 **结论**：帽形只能靠**并排目测**验收（`build/preview/军帽·07式对照.png`，右侧冠形与参考一致：宽扁、挑檐、红墙在下）。
 要做成 `ref_spec` 那样的数值判定，需要一张**仅有帽子的白底图**（帽子单独抠出来），当前照片做不到。
+
+
+### 14.8 targets 路线的实测结论（2026-12-02 18:45）
+
+**先纠正一个前提错误**：MPFB **自带 targets**，在 `extensions/user_default/mpfb/data/targets/`（27 组，含 `head/`、`neck/`），
+不需要另装任何包。`makehuman_system_assets_cc0.zip`（280 MB，CC0）里**没有 targets**，只有 skins/clothes/hair/eyes/eyebrows/eyelashes/teeth/tongue/proxymeshes。
+（该包已装，换来 **短发型 short01–04**、**皮鞋 shoes01–06**、皮肤贴图——对补秃头和赤脚有用。）
+
+**目标名规则**：`TargetService.target_full_path(name)` 会自己搜子目录，**不要带 `neck/` 前缀**（带上返回 None，静默失败）。
+
+**施加结果**：`measure-neck-height-incr=1.0` + `head-scale-vert-incr=1.0`（配 `--headscale 1.10`）与**只做 headscale** 的剪影**逐位一致**——
+IoU 都是 0.8356、`f=0.85` 都是 0.188。即 `set_target_value()` 在这个无头流程里**没有产生可测几何变化**
+（shape keys 有 5 个、调用无报错、`target_full_path` 也能解析，但评估网格的宽度剖面不变）。
+
+**所以**：`IoU ≥0.90` 依旧不可达；且**把颈/头拉长本身也够不到**——上一节算过要总高 1.99 m（+12 cm）才把肩线压到 0.80。
+
+**下一步（若继续）**：①查 MPFB 源码确认 `set_target_value` 是否需要 `bake_targets()` 后才进评估网格；②若确认库层有 bug，改用手工 moveto 顶点或直接改 basemesh。

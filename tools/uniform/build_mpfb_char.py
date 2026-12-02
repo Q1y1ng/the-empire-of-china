@@ -17,7 +17,7 @@ import os
 from mathutils import Matrix, Vector
 
 bpy.ops.preferences.addon_enable(module="bl_ext.user_default.mpfb")
-from bl_ext.user_default.mpfb.services import HumanService, LocationService  # noqa: E402
+from bl_ext.user_default.mpfb.services import HumanService, LocationService, TargetService  # noqa: E402
 from bl_ext.user_default.mpfb.entities.objectproperties import GeneralObjectProperties  # noqa: E402
 
 TARGET_HEIGHT = 1.860
@@ -30,7 +30,8 @@ ARM_DROP_DEG = float(_opts.get("arm", 30.0))
 ARM2_DEG = float(_opts.get("arm2", 12.0))   # 前臂再收的量
 LEG_IN_DEG = float(_opts.get("leg", 7.0))
 HEAD_SCALE = float(_opts.get("headscale", 1.00))
-NECK_SCALE = float(_opts.get("neckscale", 1.00))   # 拉长颈骨 → 抬高头、下移肩线的相对位置       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
+NECK_SCALE = float(_opts.get("neckscale", 1.00))
+TARGETS = [s for s in _opts.get("targets", "").split(",") if "=" in s]   # 拉长颈骨 → 抬高头、下移肩线的相对位置       # 双腿内收，把站姿从 A 字形并到参考照的窄站姿      # 从 A-pose 摆到垂臂（只转上臂一节；两节同转会抱到身前）
 
 for o in list(bpy.data.objects):
     bpy.data.objects.remove(o, do_unlink=True)
@@ -48,6 +49,17 @@ base = None
 for o in bpy.data.objects:
     if GeneralObjectProperties.get_value("object_type", entity_reference=o) == "Basemesh":
         base = o
+# MPFB 自带 targets（在扩展的 data/targets 里，不需要另装）：建人后、绑骨前施加
+for item in TARGETS:
+    tname, tval = item.split("=")
+    try:
+        TargetService.set_target_value(base, tname.strip(), float(tval))
+        print("TARGET %s=%.2f" % (tname, float(tval)))
+    except Exception as e:
+        print("TARGET FAIL", tname, e)
+if TARGETS:
+    bpy.context.view_layer.update()
+
 bb = [base.matrix_world @ Vector(c) for c in base.bound_box]
 h0 = max(v.z for v in bb) - min(v.z for v in bb)
 k = TARGET_HEIGHT / h0
