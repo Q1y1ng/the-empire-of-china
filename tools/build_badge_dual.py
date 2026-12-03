@@ -186,7 +186,7 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
     # 编号块：多行 14 位
     _cap = "岗 位 编 号（按品级降序）" if len(rows) > 1 else "岗 位 编 号"
     s.append('<text x="45" y="164" font-size="8.5" letter-spacing="3" fill="#B8A878">%s</text>' % _cap)
-    y = 192
+    y = 192 if len(rows) > 1 else 206
     for seg, label in rows:
         x = 45
         # 七段
@@ -195,8 +195,9 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
         for w in widths:
             part = seg[idx:idx + w]
             idx += w
-            s.append('<text x="%.1f" y="%d" font-size="24" fill="#F6F1E6" font-family="Consolas, Courier New, monospace" filter="url(#engrave)">%s</text>' % (x, y, part))
-            x += w * 16.6 + 5
+            _fs = 24 if len(rows) > 1 else 29
+            s.append('<text x="%.1f" y="%d" font-size="%d" fill="#F6F1E6" font-family="Consolas, Courier New, monospace" filter="url(#engrave)">%s</text>' % (x, y, _fs, part))
+            x += w * (16.6 if len(rows) > 1 else 19.5) + 5
         if len(rows) > 1:
             s.append('<text x="%.1f" y="%d" font-size="11" fill="#9A8A6A">%s</text>' % (x + 6, y, label))
         y += 32
