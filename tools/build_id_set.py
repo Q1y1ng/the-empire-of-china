@@ -494,7 +494,6 @@ def main():
     files = {
         "公章-中央政治委员会.svg": seal_svg("中华帝国中央政治委员会", "", "政字第 001 号"),
         "公章-中央组织部.svg": seal_svg("中华帝国中央组织部", "", "组字第 007 号"),
-        "胸牌.svg": badge_svg(),
         "胸牌-潍坊市长.svg": badge_svg(name="李承业", post="潍坊市市长",
                                       seg=["5", "3", "02", "00", "01", "01", "0001"],
                                       grade="gold", stars=4, grade_text="七 品",

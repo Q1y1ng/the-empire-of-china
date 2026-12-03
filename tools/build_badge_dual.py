@@ -184,7 +184,8 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
     s.append('<text x="45" y="124" font-size="40" letter-spacing="8" fill="url(#namefade)" font-family="KaiTi, STKaiti, SimSun, serif" filter="url(#engrave)">%s</text>' % name)
     s.append('<text x="45" y="150" font-size="18" letter-spacing="1.5" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
     # 编号块：多行 14 位
-    s.append('<text x="45" y="164" font-size="8.5" letter-spacing="3" fill="#B8A878">岗 位 编 号（按品级降序）</text>')
+    _cap = "岗 位 编 号（按品级降序）" if len(rows) > 1 else "岗 位 编 号"
+    s.append('<text x="45" y="164" font-size="8.5" letter-spacing="3" fill="#B8A878">%s</text>' % _cap)
     y = 192
     for seg, label in rows:
         x = 45
@@ -196,7 +197,8 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
             idx += w
             s.append('<text x="%.1f" y="%d" font-size="24" fill="#F6F1E6" font-family="Consolas, Courier New, monospace" filter="url(#engrave)">%s</text>' % (x, y, part))
             x += w * 16.6 + 5
-        s.append('<text x="%.1f" y="%d" font-size="11" fill="#9A8A6A">%s</text>' % (x + 6, y, label))
+        if len(rows) > 1:
+            s.append('<text x="%.1f" y="%d" font-size="11" fill="#9A8A6A">%s</text>' % (x + 6, y, label))
         y += 32
     # 品级牌（右侧竖排，自上而下）
     cw, gap = 26.0, 3.0
@@ -222,6 +224,13 @@ def main_stack():
     with open(p, "w", encoding="utf-8") as f:
         f.write(badge_stack_svg())
     print("written:", p)
+    # 标准版：单行岗位号 + 右侧竖排品级牌（与兼任版同一设计语言）
+    p2 = os.path.join(OUT_DIR, "胸牌.svg")
+    with open(p2, "w", encoding="utf-8") as f:
+        f.write(badge_stack_svg(name="张承文", post="国务院办公厅主任",
+                                rows=[("00000003010001", "中央 · 国务院 · 办公厅 · 第 1 号")],
+                                stars=4, grade_text="二 品"))
+    print("written:", p2)
 
 
 if __name__ == "__main__":
