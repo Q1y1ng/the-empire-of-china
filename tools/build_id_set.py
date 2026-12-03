@@ -136,7 +136,7 @@ def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
               caption="中央 · 国务院 · 办公厅 · 第 1 号",
               seal_text="中华帝国中央组织部印制 · 继文十一年"):
     """金属胸牌 856x430（2:1）：姓名/职务/编号主角，编号为 19 个等宽单元。"""
-    W, H = 856, 540
+    W, H = 856, 528
     if seg is None:
         seg = ["0", "0", "00", "00", "03", "01", "0001"]
     digits = "".join(seg)
@@ -213,8 +213,8 @@ def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
     s.append('<text x="48" y="400" font-size="10.5" letter-spacing="2.5" fill="#8A7A5A">%s</text>' % caption)
     # 底部
     s.append('<line x1="48" y1="376" x2="808" y2="376" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
-    s.append('<text x="48" y="504" font-size="11.5" letter-spacing="1.8" fill="#8A7A5A">%s</text>' % seal_text)
-    s.append('<text x="808" y="504" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
+    s.append('<text x="48" y="492" font-size="11.5" letter-spacing="1.8" fill="#8A7A5A">%s</text>' % seal_text)
+    s.append('<text x="808" y="492" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append("</svg>")
     return "".join(s)
 
