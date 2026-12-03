@@ -92,7 +92,7 @@ def badge_dual_svg(name="陈秉衡", post="中央政治局常委 · 国务院总
     s.append('<text x="52" y="200" font-size="24" letter-spacing="2" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
     # 主编号：19 单元
     s.append('<text x="48" y="244" font-size="10" letter-spacing="3.5" fill="#B8A878">主 编 号</text>')
-    cw, gap = 26.0, 3.0
+    cw, gap = 36.0, 4.0
     x0 = (W - (19 * cw + 18 * gap)) / 2.0
     y0 = 256.0
     main = main_seg.replace(" ", "")
@@ -202,15 +202,15 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
             s.append('<text x="%.1f" y="%d" font-size="11" fill="#9A8A6A">%s</text>' % (x + 6, y, label))
         y += 32
     # 品级牌（右侧竖排，自上而下）
-    cw, gap = 26.0, 3.0
-    px = 487
-    py = 128.0
+    cw, gap = 36.0, 4.0
+    px = 420
+    py = 84.0
     for i in range(5):
         gy = py + i * (cw + gap)
         s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="url(#redchip)" stroke="url(#gold)" stroke-width="1.6"/>' % (px, gy, cw, cw))
         s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.8" opacity="0.24"/>' % (px + 4, gy + 4, px + cw - 4, gy + 4))
         if i >= 5 - stars:
-            s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(px + cw / 2, gy + cw / 2, 7.5))
+            s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(px + cw / 2, gy + cw / 2, 10.5))
     # 底部
     s.append('<line x1="45" y1="272" x2="515" y2="272" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
     s.append('<text x="45" y="300" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
