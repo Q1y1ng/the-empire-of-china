@@ -212,7 +212,7 @@ def badge_stack_svg(name="陈秉衡", post="中央政治局常委 · 国务院�
         if i >= 5 - stars:
             s.append('<polygon points="%s" fill="#F7D060" stroke="#8C6D1F" stroke-width="0.5"/>' % star(px + cw / 2, gy + cw / 2, 10.5))
     # 底部
-    s.append('<line x1="45" y1="242" x2="515" y2="272" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
+    s.append('<line x1="45" y1="272" x2="515" y2="272" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
     s.append('<text x="45" y="272" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
     s.append('<text x="515" y="300" font-size="18" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append('</svg>')
