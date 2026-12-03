@@ -237,3 +237,85 @@ def main_stack():
 if __name__ == "__main__":
     main()
     main_stack()
+
+
+def emperor_svg():
+    """皇帝胸牌：四行岗位号 + 右侧竖排五块红底金龙徽标。"""
+    W, H = 560, 380
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="SimSun, Songti SC, serif">' % (W, H, W, H)]
+    s.append("""<defs>
+<linearGradient id="metal" x1="0" y1="0" x2="0.55" y2="1">
+  <stop offset="0" stop-color="#2E3546"/><stop offset="0.45" stop-color="#1E2430"/>
+  <stop offset="0.7" stop-color="#252C3B"/><stop offset="1" stop-color="#141922"/>
+</linearGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+  <stop offset="0.28" stop-color="#FFFFFF" stop-opacity="0.02"/>
+  <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.10"/>
+  <stop offset="0.75" stop-color="#FFFFFF" stop-opacity="0.00"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.06"/>
+</linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#F7E7B0"/><stop offset="0.42" stop-color="#D9B44A"/>
+  <stop offset="0.72" stop-color="#C9A227"/><stop offset="1" stop-color="#8C6D1F"/>
+</linearGradient>
+<linearGradient id="redchip" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#E0263A"/><stop offset="0.45" stop-color="#C8102E"/><stop offset="1" stop-color="#8C0A1C"/>
+</linearGradient>
+<linearGradient id="namefade" x1="0" y1="0" x2="0" y2="1">
+  <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.55" stop-color="#F2ECDC"/><stop offset="1" stop-color="#CFC6AE"/>
+</linearGradient>
+<pattern id="brush" width="9" height="3" patternUnits="userSpaceOnUse">
+  <rect width="9" height="1" fill="#FFFFFF" opacity="0.035"/>
+</pattern>
+<filter id="engrave" x="-10%" y="-10%" width="120%" height="120%">
+  <feDropShadow dx="0" dy="1.2" stdDeviation="0.4" flood-color="#000" flood-opacity="0.6"/>
+</filter>
+</defs>""")
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#metal)"/>' % (W, H))
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#brush)"/>' % (W, H))
+    s.append('<rect width="%d" height="%d" rx="10" fill="url(#sheen)"/>' % (W, H))
+    s.append('<rect x="14" y="14" width="%d" height="%d" rx="7" fill="none" stroke="url(#gold)" stroke-width="2.6"/>' % (W - 28, H - 28))
+    s.append('<rect x="21" y="21" width="%d" height="%d" rx="5" fill="none" stroke="#C9A227" stroke-width="0.6" opacity="0.75"/>' % (W - 42, H - 42))
+    # 顶栏
+    s.append('<circle cx="62" cy="59" r="14" fill="#6E0A12" stroke="url(#gold)" stroke-width="1.5"/>')
+    s.append('<text x="62" y="65" font-size="14" fill="#F7D060" text-anchor="middle" font-family="KaiTi, STKaiti, SimSun, serif">龍</text>')
+    s.append('<text x="88" y="53" font-size="14" letter-spacing="2" fill="url(#gold)" font-family="KaiTi, STKaiti, SimSun, serif" font-weight="bold">中华帝国皇帝御证</text>')
+    s.append('<text x="90" y="67" font-size="6" letter-spacing="3" fill="#8A7A5A">IMPERIAL IDENTITY CARD</text>')
+    s.append('<line x1="45" y1="78" x2="515" y2="78" stroke="url(#gold)" stroke-width="0.9" opacity="0.8"/>')
+    # 姓名 / 职务
+    s.append('<text x="45" y="124" font-size="40" letter-spacing="8" fill="url(#namefade)" font-family="KaiTi, STKaiti, SimSun, serif" filter="url(#engrave)">朱昭文</text>')
+    s.append('<text x="45" y="150" font-size="18" letter-spacing="1.5" fill="#D6D0BE" filter="url(#engrave)">中华帝国皇帝</text>')
+    # 四行编号
+    s.append('<text x="45" y="174" font-size="8.5" letter-spacing="3" fill="#B8A878">御 极 与 兼 职</text>')
+    rows = [("00000000000001", "皇帝（御极）"),
+            ("00000001000001", "政委会主席"),
+            ("00000002000001", "议会常委会主席"),
+            ("00000010000001", "军委常委会主席")]
+    y = 200
+    for seg, label in rows:
+        x = 45
+        widths = [1, 1, 2, 2, 2, 2, 4]
+        idx = 0
+        for w in widths:
+            part = seg[idx:idx + w]
+            idx += w
+            s.append('<text x="%.1f" y="%d" font-size="22" fill="#F6F1E6" font-family="Consolas, Courier New, monospace" filter="url(#engrave)">%s</text>' % (x, y, part))
+            x += w * 15.2 + 4
+        s.append('<text x="%.1f" y="%d" font-size="10" fill="#9A8A6A">%s</text>' % (x + 5, y, label))
+        y += 34
+    # 右侧五块红底金龙
+    cw, gap = 28.0, 3.0
+    px = 478
+    py = 100.0
+    for i in range(5):
+        gy = py + i * (cw + gap)
+        s.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" rx="4" fill="url(#redchip)" stroke="url(#gold)" stroke-width="1.6"/>' % (px, gy, cw, cw))
+        s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.8" opacity="0.24"/>' % (px + 4, gy + 4, px + cw - 4, gy + 4))
+        s.append('<text x="%.1f" y="%.1f" font-size="17" fill="#F7D060" text-anchor="middle" font-family="KaiTi, STKaiti, SimSun, serif">龍</text>' % (px + cw / 2, gy + cw * 0.70))
+    # 底部
+    s.append('<line x1="45" y1="330" x2="515" y2="330" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
+    s.append('<text x="45" y="358" font-size="11" letter-spacing="1.8" fill="#8A7A5A">中华帝国中央组织部印制 · 继文十一年</text>')
+    s.append('<text x="515" y="358" font-size="16" letter-spacing="3" fill="url(#gold)" text-anchor="end">御 极</text>')
+    s.append('</svg>')
+    return "".join(s)
