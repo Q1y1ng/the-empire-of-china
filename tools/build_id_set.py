@@ -136,7 +136,7 @@ def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
               caption="中央 · 国务院 · 办公厅 · 第 1 号",
               seal_text="中华帝国中央组织部印制 · 继文十一年"):
     """金属胸牌 856x430（2:1）：姓名/职务/编号主角，编号为 19 个等宽单元。"""
-    W, H = 856, 430
+    W, H = 856, 540
     if seg is None:
         seg = ["0", "0", "00", "00", "03", "01", "0001"]
     digits = "".join(seg)
@@ -191,14 +191,14 @@ def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
     s.append('<text x="112" y="73" font-size="8" letter-spacing="3" fill="#8A7A5A">GOVERNMENT SERVICE IDENTITY CARD</text>')
     s.append('<line x1="48" y1="92" x2="808" y2="92" stroke="url(#gold)" stroke-width="0.9" opacity="0.8"/>')
     # 姓名（主角）
-    s.append('<text x="48" y="166" font-size="66" letter-spacing="10" fill="url(#namefade)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#engrave)">%s</text>' % name)
+    s.append('<text x="48" y="196" font-size="70" letter-spacing="10" fill="url(#namefade)" font-family="\'KaiTi\',\'STKaiti\',\'SimSun\',serif" filter="url(#engrave)">%s</text>' % name)
     # 职务
-    s.append('<text x="52" y="212" font-size="29" letter-spacing="3" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
+    s.append('<text x="52" y="250" font-size="31" letter-spacing="3" fill="#D6D0BE" filter="url(#engrave)">%s</text>' % post)
     # 编号：19 个等宽单元
-    s.append('<text x="48" y="256" font-size="10" letter-spacing="3.5" fill="#B8A878">工 作 证 编 号</text>')
+    s.append('<text x="48" y="304" font-size="10.5" letter-spacing="3.5" fill="#B8A878">工 作 证 编 号</text>')
     cw, gap = 35.0, 3.2
     x0 = (W - (19 * cw + 18 * gap)) / 2.0
-    y0 = 268.0
+    y0 = 320.0
     for i in range(14):
         gx = x0 + i * (cw + gap)
         s.append('<text x="%.1f" y="%.1f" font-size="30" fill="#F6F1E6" text-anchor="middle" font-family="\'Consolas\',\'Courier New\',monospace" filter="url(#engrave)">%s</text>' % (gx + cw / 2, y0 + cw * 0.70, digits[i]))
@@ -210,11 +210,11 @@ def badge_svg(name="张承文", post="国务院办公厅主任", seg=None,
         s.append('<path d="M%.1f %.1f L%.1f %.1f" stroke="#FFFFFF" stroke-width="0.8" opacity="0.24"/>' % (gx + 3.5, y0 + 3.5, gx + cw - 3.5, y0 + 3.5))
         if i >= 5 - stars:
             s.append('<polygon points="%s" fill="%s" stroke="#6B5210" stroke-width="0.5"/>' % (star(gx + cw / 2, y0 + cw / 2, 9.8), star_colors.get(grade, "#F7D060")))
-    s.append('<text x="48" y="334" font-size="10.5" letter-spacing="2.5" fill="#8A7A5A">%s</text>' % caption)
+    s.append('<text x="48" y="400" font-size="10.5" letter-spacing="2.5" fill="#8A7A5A">%s</text>' % caption)
     # 底部
     s.append('<line x1="48" y1="376" x2="808" y2="376" stroke="url(#gold)" stroke-width="0.8" opacity="0.7"/>')
-    s.append('<text x="48" y="404" font-size="11.5" letter-spacing="1.8" fill="#8A7A5A">%s</text>' % seal_text)
-    s.append('<text x="808" y="404" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
+    s.append('<text x="48" y="504" font-size="11.5" letter-spacing="1.8" fill="#8A7A5A">%s</text>' % seal_text)
+    s.append('<text x="808" y="504" font-size="20" letter-spacing="4" fill="url(#gold)" text-anchor="end">%s</text>' % grade_text)
     s.append("</svg>")
     return "".join(s)
 
